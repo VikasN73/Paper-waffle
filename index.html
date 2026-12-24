@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#19191b">
+<title>Paper-waffle</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#19191b;--raised:#2a2a2d;--text:#f4f3f0;--soft:#a5a4a1;
+  --serif:ui-serif,"New York",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+button:active,.add:active{opacity:.6}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Home */
+#home{max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+#date{color:var(--soft);font-size:15px}
+h1{margin:2px 0 0;font:700 34px/1.1 var(--serif);letter-spacing:-.01em}
+.add{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg)}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px}
+.paper{min-width:0}
+.paper:first-child,.empty{grid-column:1/-1}
+.open{display:block;width:100%;text-align:left}
+.cover{display:block;aspect-ratio:3/4;border-radius:3px;background:var(--raised) center top/cover no-repeat}
+.paper:first-child .cover{aspect-ratio:1/1.12}
+.name{display:block;margin-top:12px;font:600 16px/1.3 var(--serif);overflow-wrap:anywhere}
+.paper:first-child .name{font-size:22px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px}
+.meta button{min-height:44px;padding-left:12px}
+.empty{padding:90px 20px;text-align:center;color:var(--soft)}
+.empty b{display:block;margin-bottom:6px;color:var(--text);font:600 22px var(--serif)}
+
+/* Reader */
+#reader{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#view{flex:1;min-height:0;overflow:auto;padding-top:env(safe-area-inset-top);touch-action:pan-x pan-y;overscroll-behavior:contain}
+#page{display:block;width:100%}
+#strip{flex:none;display:flex;gap:8px;overflow-x:auto;padding:10px 14px 6px;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+#strip button{flex:none;height:76px;background:var(--raised);border-radius:2px;opacity:.5}
+#strip button.on{opacity:1;outline:2px solid var(--text);outline-offset:2px}
+#strip canvas{display:block;width:100%;height:100%;border-radius:2px}
+.zoomed #strip{display:none}
+nav{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px max(6px,calc(env(safe-area-inset-bottom) - 10px))}
+nav button{display:grid;place-items:center;min-width:44px;height:44px}
+nav div{display:flex;align-items:center}
+#num{min-width:78px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+#back{justify-self:start}
+#aa{justify-self:end;font:600 20px var(--serif)}
+.ghost{position:fixed;z-index:2;pointer-events:none}
+@media(max-height:500px){#strip{display:none}}
+
+/* Look up and translate */
+#text{position:fixed;inset:0;z-index:3;padding-top:calc(44px + env(safe-area-inset-top));background:rgba(0,0,0,.6)}
+.sheet{height:100%;display:flex;flex-direction:column;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:var(--raised);border-radius:16px 16px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h2{margin:0;font:600 20px var(--serif)}
+.top button{height:44px;font-weight:600}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:var(--soft);font-size:13px}
+.pick select{display:block;width:100%;height:42px;margin-top:4px;padding:0 10px;font-size:16px;color:var(--text);background:#3a3a3e;border:0;border-radius:9px}
+#words{flex:1;min-height:0;overflow:auto;margin:16px 0;font:20px/1.6 var(--serif);white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+#trans{height:50px;border-radius:12px;background:var(--text);color:var(--bg);font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="home">
+  <header>
+    <div><div id="date"></div><h1>Paper-waffle</h1></div>
+    <label class="add" aria-label="Add a newspaper PDF">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <input id="file" type="file" accept="application/pdf" hidden></label>
+  </header>
+  <div id="list"></div>
+</div>
+
+<div id="reader" hidden>
+  <div id="view"><canvas id="page"></canvas></div>
+  <div id="strip"></div>
+  <nav>
+    <button id="back" aria-label="Back to papers"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button>
+    <div>
+      <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="num"></span>
+      <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <button id="aa" aria-label="Look up or translate">Aa</button>
+  </nav>
+</div>
+
+<div id="text" hidden>
+  <div class="sheet">
+    <div class="top"><h2>Article text</h2><button id="shut">Done</button></div>
+    <div class="pick">
+      <label>Paper is in <select id="from"></select></label>
+      <label>Translate to <select id="to"></select></label>
+    </div>
+    <div id="words"></div>
+    <button id="trans">Translate</button>
+  </div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $ = id => document.getElementById(id);
+const make = (tag, cls = "", text = "") => {
+  const e = document.createElement(tag);
+  e.className = cls; e.textContent = text; return e;
+};
+const view = $("view"), canvas = $("page"), strip = $("strip");
+const MAX = 5, covers = {};
+let doc, id, n = 1, z = 1, task, turning;
+const fail = e => alert("Something went wrong: " + (e?.message || e));
+$("date").textContent = new Date().toLocaleDateString("en-IN",
+  {weekday: "long", day: "numeric", month: "long"});
+
+// Saved papers
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open("papers", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("p", {keyPath: "id"});
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => no(r.error);
+});
+async function store(mode, fn) {
+  const t = (await db).transaction("p", mode), r = fn(t.objectStore("p"));
+  return new Promise((ok, no) => {
+    t.oncomplete = () => ok(r.result);
+    t.onerror = t.onabort = () => no(t.error);
+  });
+}
+function names() { return JSON.parse(localStorage.names || "{}"); }
+function list() {
+  const all = Object.entries(names()).reverse();
+  $("list").replaceChildren();
+  if (!all.length) {
+    const p = make("div", "empty");
+    p.append(make("b", "", "No papers yet"), "Tap + to add a newspaper PDF.");
+    $("list").append(p);
+  }
+  for (const [key, name] of all) {
+    const card = make("div", "paper"), open = make("button", "open");
+    const cover = make("span", "cover"), meta = make("div", "meta");
+    if (covers[key]) cover.style.backgroundImage = "url(" + covers[key] + ")";
+    open.append(cover, make("span", "name", name.replace(/\.pdf$/i, "").replace(/_/g, " ")));
+    open.onclick = () => openPaper(key).catch(fail);
+    const total = localStorage["pages" + key], at = localStorage["page" + key] || 1;
+    const del = make("button", "", "Remove");
+    del.onclick = () => removePaper(key, name).catch(fail);
+    meta.append(make("span", "", "Page " + at + (total ? " of " + total : "")), del);
+    card.append(open, meta); $("list").append(card);
+  }
+}
+async function removePaper(key, name) {
+  if (!confirm("Remove " + name + "?")) return;
+  await store("readwrite", s => { s.delete("cover" + key); return s.delete(key); });
+  const left = names(); delete left[key]; delete covers[key];
+  localStorage.names = JSON.stringify(left);
+  for (const k of ["page", "pages", "thumb"]) localStorage.removeItem(k + key);
+  list();
+}
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const key = "k" + Date.now(), data = await f.arrayBuffer();
+    await store("readwrite", s => s.put({id: key, data}));
+    localStorage.names = JSON.stringify({...names(), [key]: f.name});
+    list(); await openPaper(key);
+  } catch (err) { fail(err); }
+  e.target.value = "";
+};
+
+// Front-page pictures
+let making = false;
+async function makeCovers() {
+  if (making) return;
+  making = true;
+  for (const key of Object.keys(names()).reverse()) {
+    if ($("home").hidden) break;
+    if (covers[key]) continue;
+    let pdf;
+    try {
+      const saved = await store("readonly", s => s.get("cover" + key));
+      if (saved) covers[key] = saved.url;
+      else {
+        const paper = await store("readonly", s => s.get(key));
+        pdf = await pdfjsLib.getDocument({data: paper.data}).promise;
+        const pg = await pdf.getPage(1);
+        const v = pg.getViewport({scale: 1000 / pg.getViewport({scale: 1}).width});
+        const c = make("canvas");
+        c.width = v.width; c.height = v.height;
+        await pg.render({canvasContext: c.getContext("2d"), viewport: v}).promise;
+        if (names()[key]) {
+          const url = c.toDataURL("image/jpeg", .8);
+          covers[key] = url;
+          localStorage["pages" + key] = pdf.numPages;
+          localStorage.removeItem("thumb" + key);
+          await store("readwrite", s => s.put({id: "cover" + key, url}));
+        }
+      }
+      list();
+    } catch (e) { console.warn(e); }
+    if (pdf) await pdf.destroy();
+  }
+  making = false;
+}
+
+// Reading pages
+async function openPaper(key) {
+  const paper = await store("readonly", s => s.get(key));
+  const old = doc;
+  doc = await pdfjsLib.getDocument({data: paper.data}).promise;
+  if (old) old.destroy();
+  id = key; turning = null;
+  localStorage["pages" + key] = doc.numPages;
+  $("home").hidden = true; $("reader").hidden = false;
+  await buildStrip();
+  await show(+localStorage["page" + key] || 1);
+}
+function slideAway(next) {
+  if (z !== 1 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const b = canvas.getBoundingClientRect(), g = make("canvas", "ghost");
+  g.width = b.width * 2; g.height = b.height * 2;
+  g.getContext("2d").drawImage(canvas, 0, 0, g.width, g.height);
+  Object.assign(g.style, {left: b.left + "px", top: b.top + "px",
+    width: b.width + "px", height: b.height + "px"});
+  $("reader").append(g);
+  g.animate([{transform: "none"}, {transform: "translateX(" + (next ? -105 : 105) + "%)"}],
+    {duration: 300, easing: "cubic-bezier(.3,0,.2,1)", fill: "forwards"}).onfinish = () => g.remove();
+}
+async function show(p) {
+  if (p < 1 || p > doc.numPages) return;
+  if (turning === id && p !== n) slideAway(p > n);
+  turning = id;
+  n = p; localStorage["page" + id] = n;
+  $("num").textContent = n + " of " + doc.numPages;
+  markStrip();
+  if (task) { task.cancel(); await task.promise.catch(() => {}); }
+  const pg = await doc.getPage(p);
+  if (p !== n) return;
+  const a = pg.getViewport({scale: 1});
+  const scale = Math.min(3000 / a.width, Math.sqrt(15e6 / (a.width * a.height)));
+  const v = pg.getViewport({scale});
+  canvas.width = Math.floor(v.width); canvas.height = Math.floor(v.height);
+  setZoom(1); view.scrollTo(0, 0);
+  task = pg.render({canvasContext: canvas.getContext("2d"), viewport: v});
+  try { await task.promise; }
+  catch (e) { if (e.name !== "RenderingCancelledException") fail(e); }
+}
+$("prev").onclick = () => show(n - 1).catch(fail);
+$("next").onclick = () => show(n + 1).catch(fail);
+$("back").onclick = () => {
+  $("reader").hidden = true; $("home").hidden = false; list(); makeCovers();
+};
+
+// Page thumbnails
+let watcher, queue = Promise.resolve();
+async function buildStrip() {
+  const mine = doc;
+  if (watcher) watcher.disconnect();
+  strip.replaceChildren();
+  const first = (await mine.getPage(1)).getViewport({scale: 1});
+  watcher = new IntersectionObserver(seen => {
+    for (const s of seen) if (s.isIntersecting) {
+      watcher.unobserve(s.target);
+      queue = queue.then(() => drawThumb(mine, s.target)).catch(() => {});
+    }
+  }, {root: strip, rootMargin: "0px 150px"});
+  for (let i = 1; i <= mine.numPages; i++) {
+    const b = make("button");
+    b.dataset.page = i; b.ariaLabel = "Page " + i;
+    b.style.width = 76 * first.width / first.height + "px";
+    b.onclick = () => { if (i !== n) show(i).catch(fail); };
+    strip.append(b); watcher.observe(b);
+  }
+}
+async function drawThumb(from, b) {
+  if (from !== doc) return;
+  if (task) await task.promise.catch(() => {});
+  const pg = await from.getPage(+b.dataset.page), a = pg.getViewport({scale: 1});
+  const v = pg.getViewport({scale: 228 / a.height}), c = make("canvas");
+  c.width = v.width; c.height = v.height;
+  await pg.render({canvasContext: c.getContext("2d"), viewport: v}).promise;
+  b.style.width = 76 * a.width / a.height + "px";
+  b.replaceChildren(c);
+}
+function markStrip() {
+  for (const b of strip.children) b.classList.toggle("on", +b.dataset.page === n);
+  const b = strip.children[n - 1];
+  if (b) strip.scrollTo({left: b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2,
+    behavior: "smooth"});
+}
+
+// Zoom, keeping the point (x, y) on screen in place
+const pad = () => parseFloat(getComputedStyle(view).paddingTop) || 0;
+function applyZoom(to) {
+  z = to;
+  canvas.style.width = z * 100 + "%";
+  const was = $("reader").classList.contains("zoomed");
+  $("reader").classList.toggle("zoomed", z > 1);
+  if (was && z === 1) markStrip();
+}
+function setZoom(to, x = 0, y = 0) {
+  to = Math.min(MAX, Math.max(1, to));
+  const k = to / z, p = pad();
+  const left = (view.scrollLeft + x) * k - x;
+  const top = (view.scrollTop + y - p) * k + p - y;
+  applyZoom(to);
+  view.scrollLeft = left; view.scrollTop = top;
+}
+
+// Fingers: pinch, swipe and double-tap
+let pinch = null, multi = false, gx = 0, gy = 0, tapped = 0;
+const spot = (x, y) => {
+  const b = view.getBoundingClientRect();
+  return [x - b.left, y - b.top];
+};
+const middle = t => spot((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
+const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+const opts = {passive: false};
+view.addEventListener("touchstart", e => {
+  if (e.touches.length === 1) {
+    multi = false; pinch = null;
+    gx = e.touches[0].clientX; gy = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    if (e.cancelable) e.preventDefault();
+    multi = true; tapped = 0;
+    const [x, y] = middle(e.touches), p = pad();
+    pinch = {gap: gap(e.touches), z, p, x: view.scrollLeft + x, y: view.scrollTop + y - p};
+  }
+}, opts);
+view.addEventListener("touchmove", e => {
+  if (!pinch || e.touches.length < 2) return;
+  if (e.cancelable) e.preventDefault();
+  const [x, y] = middle(e.touches);
+  applyZoom(Math.min(MAX, Math.max(1, pinch.z * gap(e.touches) / pinch.gap)));
+  const k = z / pinch.z;
+  view.scrollLeft = pinch.x * k - x;
+  view.scrollTop = pinch.y * k + pinch.p - y;
+}, opts);
+view.addEventListener("touchend", e => {
+  if (multi) {
+    if (e.touches.length < 2) pinch = null;
+    if (!e.touches.length) multi = false;
+    if (!pinch && z < 1.08) setZoom(1);
+    return;
+  }
+  const t = e.changedTouches[0], dx = t.clientX - gx, dy = t.clientY - gy;
+  if (z === 1 && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
+    tapped = 0;
+    show(n + (dx < 0 ? 1 : -1)).catch(fail);
+    return;
+  }
+  if (Math.abs(dx) + Math.abs(dy) > 15) { tapped = 0; return; }
+  if (Date.now() - tapped < 320) {
+    if (e.cancelable) e.preventDefault();
+    setZoom(z > 1 ? 1 : 2.8, ...spot(t.clientX, t.clientY));
+    tapped = 0;
+  } else tapped = Date.now();
+}, opts);
+view.addEventListener("touchcancel", () => { pinch = null; multi = false; tapped = 0; });
+view.addEventListener("gesturestart", e => e.preventDefault());
+
+// Dictionary and translation
+const langs = {English: ["eng", "en"], Hindi: ["hin", "hi"], French: ["fra", "fr"]};
+for (const [name, c] of Object.entries(langs)) {
+  $("from").add(new Option(name, c[0]));
+  $("to").add(new Option(name, c[1]));
+}
+$("from").value = localStorage.from || "eng";
+$("to").value = localStorage.to || "hi";
+
+let reader, readerLang, run = 0, picked = "", busy = Promise.resolve();
+async function recognise(img, lang) {
+  if (readerLang !== lang) {
+    if (reader) await reader.terminate();
+    reader = readerLang = null;
+    reader = await Tesseract.createWorker(lang);
+    readerLang = lang;
+  }
+  return (await reader.recognize(img)).data.text.trim();
+}
+async function readScreen() {
+  const me = ++run;
+  picked = ""; $("text").hidden = false;
+  $("words").textContent = "Reading… the first time in a language takes longer.";
+  try {
+    if (task) await task.promise;
+    const r = canvas.width / canvas.clientWidth;
+    const x = view.scrollLeft * r, y = Math.max(0, view.scrollTop - pad()) * r;
+    const w = Math.min(view.clientWidth * r, canvas.width - x);
+    const h = Math.min(view.clientHeight * r, canvas.height - y);
+    const crop = make("canvas");
+    crop.width = w; crop.height = h;
+    crop.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, w, h);
+    const lang = $("from").value;
+    const job = busy.then(() => me === run ? recognise(crop, lang) : "");
+    busy = job.catch(() => {});
+    const words = await job;
+    if (me === run) $("words").textContent = words || "No text found. Zoom in and try again.";
+  } catch (e) {
+    if (me === run) $("words").textContent = "Couldn't read this. Check your internet and try again.";
+  }
+}
+$("aa").onclick = readScreen;
+$("from").onchange = () => { localStorage.from = $("from").value; readScreen(); };
+$("to").onchange = () => { localStorage.to = $("to").value; };
+$("shut").onclick = () => { run++; $("text").hidden = true; };
+document.addEventListener("selectionchange", () => {
+  const s = String(getSelection()).trim(); if (s) picked = s;
+});
+$("trans").onclick = () => {
+  const q = (picked || $("words").textContent).slice(0, 1000);
+  window.open("https://translate.google.com/?sl=auto&tl=" + $("to").value +
+    "&op=translate&text=" + encodeURIComponent(q), "_blank");
+};
+
+list(); makeCovers();
+</script>
+</body>
+</html>
