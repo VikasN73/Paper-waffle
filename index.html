@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Paper-waffle</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9e1d0;color:#2b2620;font-family:Georgia,serif}
+button,.add{font:17px Georgia,serif;padding:12px 16px;border:1px solid #2b2620;background:none;color:inherit}
+#home{padding:60px 20px}
+h1{text-align:center;border-block:3px double;padding:12px 0}
+.add{display:block;text-align:center;background:#2b2620;color:#fff}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button:first-child{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+#reader{position:fixed;inset:0;display:flex;flex-direction:column}
+#view{flex:1;overflow:auto;padding-top:env(safe-area-inset-top);touch-action:pan-x pan-y}
+canvas{display:block;width:100%;filter:sepia(.25)}
+nav{display:flex;justify-content:space-between;align-items:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{padding:10px}
+#text{position:fixed;inset:0;background:#f6f0e2;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))}
+#words{flex:1;overflow:auto;font-size:21px;line-height:1.6;white-space:pre-wrap;margin:12px 0;-webkit-user-select:text;user-select:text}
+#text label{display:block;margin-bottom:8px}
+#text select{font-size:17px;padding:6px}
+.bar{display:flex;gap:8px}
+#home[hidden],#reader[hidden],#text[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="home">
+  <h1>Paper-waffle</h1>
+  <label class="add">Add a newspaper PDF
+    <input id="file" type="file" accept="application/pdf" hidden></label>
+  <div id="list"></div>
+</div>
+<div id="reader" hidden>
+  <div id="view"><canvas id="page"></canvas></div>
+  <nav><button id="back">Close</button><button id="prev">‹</button>
+  <span id="num"></span><button id="next">›</button>
+  <button id="zoom">Zoom</button><button id="aa">Aa</button></nav>
+</div>
+<div id="text" hidden>
+  <label>Paper is in <select id="from"></select></label>
+  <label>Translate to <select id="to"></select></label>
+  <div id="words"></div>
+  <div class="bar"><button id="shut">Close</button><button id="trans">Translate</button></div>
+</div>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $ = id => document.getElementById(id);
+const view = $("view"), canvas = $("page");
+let doc, id, n = 1, z = 1, task;
+
+// Saved papers
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open("papers", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("p", {keyPath: "id"});
+  r.onsuccess = () => ok(r.result);
+  r.onerror = () => no(r.error);
+});
+async function store(mode, fn) {
+  const t = (await db).transaction("p", mode), r = fn(t.objectStore("p"));
+  return new Promise((ok, no) => {
+    t.oncomplete = () => ok(r.result);
+    t.onerror = t.onabort = () => no(t.error);
+  });
+}
+const fail = e => alert("Something went wrong: " + (e?.message || e));
+function names() { return JSON.parse(localStorage.names || "{}"); }
+function list() {
+  $("list").replaceChildren();
+  for (const [key, name] of Object.entries(names()).reverse()) {
+    const row = document.createElement("div"); row.className = "row";
+    const open = document.createElement("button"), del = document.createElement("button");
+    open.textContent = name; del.textContent = "Delete";
+    open.onclick = () => openPaper(key).catch(fail);
+    del.onclick = async () => {
+      if (!confirm("Delete " + name + "?")) return;
+      try {
+        await store("readwrite", s => s.delete(key));
+        const all = names(); delete all[key];
+        localStorage.names = JSON.stringify(all);
+        localStorage.removeItem("page" + key); list();
+      } catch (e) { fail(e); }
+    };
+    row.append(open, del); $("list").append(row);
+  }
+}
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const key = "k" + Date.now(), data = await f.arrayBuffer();
+    await store("readwrite", s => s.put({id: key, data}));
+    localStorage.names = JSON.stringify({...names(), [key]: f.name});
+    list(); await openPaper(key);
+  } catch (err) { fail(err); }
+  e.target.value = "";
+};
+
+// Reading pages
+async function openPaper(key) {
+  const paper = await store("readonly", s => s.get(key));
+  doc = await pdfjsLib.getDocument({data: paper.data}).promise;
+  id = key; $("home").hidden = true; $("reader").hidden = false;
+  await show(+localStorage["page" + key] || 1);
+}
+async function show(p) {
+  if (p < 1 || p > doc.numPages) return;
+  n = p; localStorage["page" + id] = n;
+  $("num").textContent = n + " / " + doc.numPages;
+  if (task) { task.cancel(); await task.promise.catch(() => {}); }
+  const pg = await doc.getPage(p);
+  if (p !== n) return;
+  const a = pg.getViewport({scale: 1});
+  const scale = Math.min(3000 / a.width, Math.sqrt(15e6 / (a.width * a.height)));
+  const v = pg.getViewport({scale});
+  canvas.width = Math.floor(v.width); canvas.height = Math.floor(v.height);
+  setZoom(1); view.scrollTo(0, 0);
+  task = pg.render({canvasContext: canvas.getContext("2d"), viewport: v});
+  try { await task.promise; }
+  catch (e) { if (e.name !== "RenderingCancelledException") fail(e); }
+}
+function setZoom(to, x = 0, y = 0) {
+  const k = to / z, left = view.scrollLeft, top = view.scrollTop;
+  z = to; canvas.style.width = z * 100 + "%";
+  view.scrollTo((left + x) * k - x, (top + y) * k - y);
+}
+const toggle = (x, y) => setZoom(z > 1 ? 1 : 2.8, x, y);
+$("prev").onclick = () => show(n - 1).catch(fail);
+$("next").onclick = () => show(n + 1).catch(fail);
+$("zoom").onclick = () => toggle(view.clientWidth / 2, 0);
+$("back").onclick = () => { $("reader").hidden = true; $("home").hidden = false; };
+
+let sx, sy, last = 0;
+view.addEventListener("touchstart", e => {
+  sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+}, {passive: true});
+view.addEventListener("touchend", e => {
+  const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+  if (z === 1 && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy))
+    return show(n + (dx < 0 ? 1 : -1)).catch(fail);
+  if (Math.abs(dx) + Math.abs(dy) > 15) return;
+  if (Date.now() - last < 300) { e.preventDefault(); toggle(t.clientX, t.clientY); last = 0; }
+  else last = Date.now();
+});
+
+// Dictionary and translation
+const langs = {English: ["eng", "en"], Hindi: ["hin", "hi"], French: ["fra", "fr"]};
+for (const [name, c] of Object.entries(langs)) {
+  $("from").add(new Option(name, c[0]));
+  $("to").add(new Option(name, c[1]));
+}
+$("from").value = localStorage.from || "eng";
+$("to").value = localStorage.to || "hi";
+
+let reader, readerLang, run = 0, picked = "", busy = Promise.resolve();
+async function recognise(img, lang) {
+  if (readerLang !== lang) {
+    if (reader) await reader.terminate();
+    reader = readerLang = null;
+    reader = await Tesseract.createWorker(lang);
+    readerLang = lang;
+  }
+  return (await reader.recognize(img)).data.text.trim();
+}
+async function readScreen() {
+  const me = ++run;
+  picked = ""; $("text").hidden = false;
+  $("words").textContent = "Reading… the first time in a language takes longer.";
+  try {
+    if (task) await task.promise;
+    const r = canvas.width / canvas.clientWidth;
+    const pad = parseFloat(getComputedStyle(view).paddingTop) || 0;
+    const x = view.scrollLeft * r, y = Math.max(0, view.scrollTop - pad) * r;
+    const w = Math.min(view.clientWidth * r, canvas.width - x);
+    const h = Math.min(view.clientHeight * r, canvas.height - y);
+    const crop = document.createElement("canvas");
+    crop.width = w; crop.height = h;
+    crop.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, w, h);
+    const lang = $("from").value;
+    const job = busy.then(() => me === run ? recognise(crop, lang) : "");
+    busy = job.catch(() => {});
+    const words = await job;
+    if (me === run) $("words").textContent = words || "No text found. Zoom in and try again.";
+  } catch (e) {
+    if (me === run) $("words").textContent = "Couldn't read this. Check your internet and try again.";
+  }
+}
+$("aa").onclick = readScreen;
+$("from").onchange = () => { localStorage.from = $("from").value; readScreen(); };
+$("to").onchange = () => { localStorage.to = $("to").value; };
+$("shut").onclick = () => { run++; $("text").hidden = true; };
+document.addEventListener("selectionchange", () => {
+  const s = String(getSelection()).trim(); if (s) picked = s;
+});
+$("trans").onclick = () => {
+  const q = (picked || $("words").textContent).slice(0, 1000);
+  window.open("https://translate.google.com/?sl=auto&tl=" + $("to").value +
+    "&op=translate&text=" + encodeURIComponent(q), "_blank");
+};
+list();
+</script>
+</body>
+</html>
