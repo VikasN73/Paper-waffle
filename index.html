@@ -28,20 +28,36 @@ h1{margin:2px 0 0;font:700 34px/1.1 var(--serif);letter-spacing:-.01em}
 #get{height:46px;padding:0 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
 #get:disabled{opacity:.5}
 #note{min-height:20px;margin:0 0 14px;color:var(--soft);font-size:14px}
-#morning{margin:0 0 24px;padding:14px 16px 6px;background:var(--raised);border-radius:12px}
-#morning h2{margin:0 0 8px;font:600 20px var(--serif)}
-#days{display:flex;gap:8px;margin-bottom:4px}
-#days button{flex:1;height:44px;border-radius:9px;color:var(--soft);font-size:15px}
-#days .on{background:#3a3a3e;color:var(--text)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;border-top:1px solid #3a3a3e}
-.row b{display:block;font:600 16px/1.3 var(--serif)}
-.row span span,#say{color:var(--soft);font-size:14px}
-.row i{flex:none;font-style:normal;font-weight:600}
-.row:disabled{opacity:.6}
-#say{margin:6px 0}
-#sign{display:flex;gap:8px;margin-bottom:8px}
-#pass{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;color:var(--text);background:#3a3a3e;border:0;border-radius:10px}
+/* Morning papers: a shelf of front pages */
+h2{margin:0;font:600 22px var(--serif)}
+#morning{margin:0 -20px 34px}
+#morning>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px}
+#days{display:flex;gap:2px;margin-right:-10px}
+#days button{height:44px;padding:0 10px;color:var(--soft);font-size:15px}
+#days .on{color:var(--text);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+#rows{display:flex;gap:16px;margin-top:8px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}
+#rows::-webkit-scrollbar{display:none}
+.issue{flex:0 0 min(76%,340px);scroll-snap-align:start;text-align:left}
+.issue:disabled{opacity:1}
+.front{position:relative;display:flex;flex-direction:column;aspect-ratio:3/4.1;overflow:hidden;border-radius:3px;background:var(--paper) center top/cover no-repeat;color:#1b1b1d}
+.front>b{margin:18px 16px 0;padding-bottom:12px;border-bottom:3px double;font:700 clamp(25px,7.6vw,32px)/1.08 var(--serif);text-align:center;overflow-wrap:break-word}
+.front>span{margin:14px 16px;font-size:15px;text-align:center}
+.front>em{align-self:center;margin:auto 0 26px;padding:12px 26px;border-radius:24px;background:#1b1b1d;color:#fff;font-style:normal;font-weight:600}
+.front>i{position:absolute;left:0;bottom:0;height:6px;background:#c8321f}
+.issue .name{margin-top:12px;font-size:19px}
+.issue .meta{min-height:22px}
+#say{margin:10px 20px 0;color:var(--soft);font-size:15px}
+#say:empty{display:none}
+#sign{display:flex;gap:8px;margin:10px 20px 0}
+#adding{margin:-4px 0 26px;padding:16px;background:var(--raised);border-radius:12px}
+#adding .pdf{display:grid;place-items:center;height:48px;margin-bottom:12px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
+#adding input[type=url]{background:#3a3a3e}
+#adding form{margin:0}#adding #note{margin:8px 0 0;min-height:0}
+.add[aria-expanded=true] svg{transform:rotate(45deg)}
+#pass{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;color:var(--text);background:var(--raised);border:0;border-radius:10px}
 #sign button{height:46px;padding:0 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
+#own{margin-bottom:14px}
+button:focus-visible,input:focus-visible,.pdf:focus-within{outline:2px solid var(--text);outline-offset:3px}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px}
 .paper{min-width:0}
 .paper:first-child,.empty{grid-column:1/-1}
@@ -50,6 +66,9 @@ h1{margin:2px 0 0;font:700 34px/1.1 var(--serif);letter-spacing:-.01em}
 .paper:first-child .cover{aspect-ratio:1/1.12}
 .name{display:block;margin-top:12px;font:600 16px/1.3 var(--serif);overflow-wrap:anywhere}
 .paper:first-child .name{font-size:22px}
+#own:not([hidden])+#list .paper{grid-column:auto}
+#own:not([hidden])+#list .cover{aspect-ratio:3/4}
+#own:not([hidden])+#list .name{font-size:16px}
 .meta{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px}
 .meta button{min-height:44px;padding-left:12px}
 .empty{padding:70px 20px;text-align:center;color:var(--soft)}
@@ -97,22 +116,24 @@ nav button{display:grid;place-items:center;min-width:44px;height:44px}
 <div id="home">
   <header>
     <div><div id="date"></div><h1>Paper-waffle</h1></div>
-    <label class="add" aria-label="Add a newspaper PDF">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      <input id="file" type="file" accept="application/pdf" hidden></label>
+    <button class="add" id="plus" aria-label="Add a paper" aria-expanded="false" aria-controls="adding">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
+  <div id="adding" hidden>
+  <label class="pdf">Choose a PDF<input id="file" type="file" accept="application/pdf" hidden></label>
   <form id="drive">
-    <input id="link" type="url" placeholder="Paste a Google Drive link" aria-label="Google Drive link">
+    <input id="link" type="url" placeholder="Or paste a Drive link" aria-label="Google Drive link">
     <button id="get">Add</button>
   </form>
-  <p id="note"></p>
+  <p id="note" role="status"></p>
+  </div>
   <section id="morning" hidden>
-    <h2>Morning papers</h2>
+    <div><h2>Morning papers</h2><div id="days"></div></div>
     <form id="sign" hidden><input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button>Sign in</button></form>
-    <div id="days"></div>
     <div id="rows"></div>
     <p id="say" role="status"></p>
   </section>
+  <h2 id="own" hidden>Your papers</h2>
   <div id="list"></div>
 </div>
 
@@ -160,6 +181,10 @@ const fail = e => alert("Something went wrong: " + (e?.message || e));
 $("date").textContent = new Date().toLocaleDateString("en-IN",
   {weekday: "long", day: "numeric", month: "long"});
 
+// Morning papers: saved by the server, copied to the phone on first tap, gone after three days
+function mine() { return JSON.parse(localStorage.morning || "{}"); }
+let papers = [], day = 0;
+
 // Saved papers
 const db = new Promise((ok, no) => {
   const r = indexedDB.open("papers", 1);
@@ -176,11 +201,13 @@ async function store(mode, fn) {
 }
 function names() { return JSON.parse(localStorage.names || "{}"); }
 function list() {
-  const all = Object.entries(names()).reverse();
+  const daily = mine(), all = Object.entries(names()).reverse().filter(([k]) => !daily[k]);
+  $("own").hidden = $("morning").hidden || !all.length;
+  if (papers.length) drawMorning();
   $("list").replaceChildren();
-  if (!all.length) {
+  if (!all.length && !papers.length) {
     const p = make("div", "empty");
-    p.append(make("b", "", "No papers yet"), "Paste a Drive link, or tap + to choose a PDF.");
+    p.append(make("b", "", "No papers yet"), "Tap + to choose a PDF or paste a Drive link.");
     $("list").append(p);
   }
   for (const [key, name] of all) {
@@ -210,12 +237,17 @@ async function dropPaper(key) {
 }
 
 // Adding papers: from the phone, or from a Google Drive link
-async function addPaper(name, data) {
+$("plus").onclick = () => {
+  const show = $("adding").hidden;
+  $("adding").hidden = !show; $("plus").ariaExpanded = show;
+};
+async function addPaper(name, data, daily) {
   const key = "k" + Date.now();
   await store("readwrite", s => s.put({id: key, data}));
   localStorage.names = JSON.stringify({...names(), [key]: name});
+  if (daily) localStorage.morning = JSON.stringify({...mine(), [key]: daily});
+  else if (!$("adding").hidden) $("plus").click();
   list(); await openPaper(key);
-  return key;
 }
 $("file").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -644,40 +676,50 @@ $("trans").onclick = () => {
     "&op=translate&text=" + encodeURIComponent(q), "_blank");
 };
 
-// Morning papers: saved by the server, copied to the phone on first tap, gone after three days
-function mine() { return JSON.parse(localStorage.morning || "{}"); }
-let papers = [], day = 0;
 const getting = new Map();
 const nice = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", o);
 async function loadMorning() {
   try {
     const r = await fetch("/api/papers");
-    if (r.status === 401) { papers = []; $("sign").hidden = false; $("morning").hidden = false; drawMorning(); return; }
+    if (r.status === 401) { papers = []; $("sign").hidden = false; $("morning").hidden = false; list(); drawMorning(); return; }
     if (!r.ok) throw Error();
     papers = (await r.json()).days;
     $("sign").hidden = true; $("morning").hidden = false;
     const keep = papers.map(d => d.date);
     for (const [key, p] of Object.entries(mine()))
       if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
-    drawMorning();
+    list();
   } catch (e) { if (!papers.length) $("morning").hidden = true; }
 }
 function drawMorning() {
   $("days").replaceChildren(...papers.map((d, i) => {
-    const b = make("button", i === day ? "on" : "", i ? nice(d.date, {weekday: "long"}) : "Today");
-    b.ariaPressed = i === day; b.onclick = () => { day = i; $("say").textContent = ""; drawMorning(); };
+    const b = make("button", i === day ? "on" : "", i ? nice(d.date, {weekday: "short"}) : "Today");
+    b.ariaPressed = i === day; b.onclick = () => { day = i; $("say").textContent = ""; drawMorning(); $("rows").scrollLeft = 0; };
     return b;
   }));
   const d = papers[day];
+  const at = $("rows").scrollLeft;
   $("rows").replaceChildren(...(d ? d.papers : []).map(p => {
     const tag = d.date + p.id, here = Object.entries(mine()).find(([, m]) => m.date + m.id === tag);
-    const b = make("button", "row"), left = make("span");
-    left.append(make("b", "", p.name), make("span", "", p.city));
-    b.append(left, make("i", "", getting.get(tag) || (here || p.size ? "Read" : day ? "Not saved" : "Get")));
-    b.disabled = getting.has(tag) || (!here && !p.size && day > 0);
-    b.onclick = () => here ? openPaper(here[0]).catch(fail) : p.size ? copyPaper(d.date, p, tag) : askPaper(p, tag);
+    const now = getting.get(tag), ready = here || p.size;
+    const b = make("button", "issue"), front = make("span", "front"), key = here?.[0];
+    front.style.setProperty("--paper", {patrika: "#fbf1cf", et: "#ffd9c4"}[p.id] || "#f6f5f1");
+    if (ready) front.style.backgroundImage = "url(" + (covers[key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")";
+    else {
+      front.append(make("b", "", p.name), make("span", "", p.city + ", " + nice(d.date, {day: "numeric", month: "long"})));
+      if (!day) front.append(make("em", "", now ? "Getting it…" : "Get today's paper"));
+    }
+    if (now?.endsWith("%")) { const bar = make("i"); bar.style.width = now; front.append(bar); }
+    const total = localStorage["pages" + key], page = localStorage["page" + key] || 1;
+    const state = now?.endsWith("%") ? "Opening, " + now : now ? "Up to 5 minutes" : !ready ? (day ? "Not saved" : "Not here yet")
+      : total ? (+page > 1 ? "Page " + page + " of " + total : total + " pages") : (p.size / 1e6).toFixed(0) + " MB";
+    const meta = make("span", "meta"); meta.append(make("span", "", p.city), make("span", "", state));
+    b.append(front, make("span", "name", p.name), meta);
+    b.disabled = !!now || (!ready && day > 0);
+    b.onclick = () => here ? openPaper(key).catch(fail) : p.size ? copyPaper(d.date, p, tag) : askPaper(p, tag);
     return b;
   }));
+  $("rows").scrollLeft = at;
 }
 async function copyPaper(date, p, tag) {
   const tell = t => { getting.set(tag, t); drawMorning(); };
@@ -695,14 +737,13 @@ async function copyPaper(date, p, tag) {
       if (now >= last + 4) tell((last = now) + "%");
     }
     if (size !== p.size) throw Error();
-    const key = await addPaper(p.name + ", " + nice(date, {day: "numeric", month: "short"}), await new Blob(parts).arrayBuffer());
-    localStorage.morning = JSON.stringify({...mine(), [key]: {date, id: p.id}});
+    await addPaper(p.name + ", " + nice(date, {day: "numeric", month: "short"}), await new Blob(parts).arrayBuffer(), {date, id: p.id});
   } catch (e) { $("say").textContent = "Couldn't open " + p.name + ". Please try again."; }
   getting.delete(tag); drawMorning();
 }
 async function askPaper(p, tag) {
   getting.set(tag, "Getting…"); drawMorning();
-  $("say").textContent = "This can take up to 5 minutes.";
+  $("say").textContent = "";
   let r = "failed";
   try {
     r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"},
