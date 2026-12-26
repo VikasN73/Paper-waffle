@@ -241,13 +241,14 @@ $("plus").onclick = () => {
   const show = $("adding").hidden;
   $("adding").hidden = !show; $("plus").ariaExpanded = show;
 };
-async function addPaper(name, data, daily) {
+async function addPaper(name, data, daily, quiet) {
   const key = "k" + Date.now();
   await store("readwrite", s => s.put({id: key, data}));
   localStorage.names = JSON.stringify({...names(), [key]: name});
   if (daily) localStorage.morning = JSON.stringify({...mine(), [key]: daily});
   else if (!$("adding").hidden) $("plus").click();
-  list(); await openPaper(key);
+  list();
+  if (!quiet) await openPaper(key); else if (!$("home").hidden) makeCovers();
 }
 $("file").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -677,6 +678,7 @@ $("trans").onclick = () => {
 };
 
 const getting = new Map();
+let want = "", filling = false;
 const nice = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", o);
 async function loadMorning() {
   try {
@@ -688,7 +690,7 @@ async function loadMorning() {
     const keep = papers.map(d => d.date);
     for (const [key, p] of Object.entries(mine()))
       if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
-    list();
+    list(); fill();
   } catch (e) { if (!papers.length) $("morning").hidden = true; }
 }
 function drawMorning() {
@@ -702,7 +704,8 @@ function drawMorning() {
   $("rows").replaceChildren(...(d ? d.papers : []).map(p => {
     const tag = d.date + p.id, here = Object.entries(mine()).find(([, m]) => m.date + m.id === tag);
     const now = getting.get(tag), ready = here || p.size;
-    const b = make("button", "issue"), front = make("span", "front"), key = here?.[0];
+    const b = make("button", "issue"); b.dataset.tag = tag;
+    const front = make("span", "front"), key = here?.[0];
     front.style.setProperty("--paper", {patrika: "#fbf1cf", et: "#ffd9c4"}[p.id] || "#f6f5f1");
     if (ready) front.style.backgroundImage = "url(" + (covers[key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")";
     else {
@@ -711,19 +714,37 @@ function drawMorning() {
     }
     if (now?.endsWith("%")) { const bar = make("i"); bar.style.width = now; front.append(bar); }
     const total = localStorage["pages" + key], page = localStorage["page" + key] || 1;
-    const state = now?.endsWith("%") ? "Opening, " + now : now ? "Up to 5 minutes" : !ready ? "Not here yet"
+    const state = now?.endsWith("%") ? (want === tag ? "Opening, " : "Saving, ") + now : now ? "Up to 5 minutes" : !ready ? "Not here yet"
       : total ? (+page > 1 ? "Page " + page + " of " + total : total + " pages") : (p.size / 1e6).toFixed(0) + " MB";
     const meta = make("span", "meta"); meta.append(make("span", "", p.city), make("span", "", state));
     b.append(front, make("span", "name", p.name), meta);
-    b.disabled = !!now;
-    b.onclick = () => here ? openPaper(key).catch(fail) : p.size ? copyPaper(d.date, p, tag) : askPaper(d.date, p, tag);
+    b.disabled = !!now && !now.endsWith("%");
+    b.onclick = () => getting.has(tag) ? (want = tag, progress(tag)) : here ? openPaper(key).catch(fail) : p.size ? (want = tag, copyPaper(d.date, p, tag)) : askPaper(d.date, p, tag);
     return b;
   }));
   $("rows").scrollLeft = at;
 }
+// Move one card's progress along without redrawing the shelf, so swipes and taps aren't lost
+function progress(tag) {
+  const b = $("rows").querySelector('[data-tag="' + tag + '"]'), now = getting.get(tag);
+  if (!b) return;
+  b.querySelector(".front>i").style.width = now;
+  b.querySelector(".meta").lastChild.textContent = (want === tag ? "Opening, " : "Saving, ") + now;
+}
+// Save today's papers to the phone before they're tapped, one at a time
+async function fill() {
+  if (filling || navigator.connection?.saveData) return;
+  filling = true;
+  const d = papers[0];
+  for (const p of d ? d.papers : []) {
+    const tag = d.date + p.id;
+    if (p.size && !getting.has(tag) && !Object.values(mine()).some(m => m.date + m.id === tag)) await copyPaper(d.date, p, tag);
+  }
+  filling = false;
+}
 async function copyPaper(date, p, tag) {
-  const tell = t => { getting.set(tag, t); drawMorning(); };
-  tell("0%"); $("say").textContent = "";
+  const tell = t => { getting.set(tag, t); progress(tag); };
+  getting.set(tag, "0%"); drawMorning(); $("say").textContent = "";
   try {
     const r = await fetch("/api/paper?date=" + date + "&id=" + p.id);
     if (!r.ok) throw Error();
@@ -737,8 +758,10 @@ async function copyPaper(date, p, tag) {
       if (now >= last + 4) tell((last = now) + "%");
     }
     if (size !== p.size) throw Error();
-    await addPaper(p.name + ", " + nice(date, {day: "numeric", month: "short"}), await new Blob(parts).arrayBuffer(), {date, id: p.id});
-  } catch (e) { $("say").textContent = "Couldn't open " + p.name + ". Please try again."; }
+    await addPaper(p.name + ", " + nice(date, {day: "numeric", month: "short"}), await new Blob(parts).arrayBuffer(), {date, id: p.id},
+      want !== tag || $("home").hidden);
+  } catch (e) { if (want === tag) $("say").textContent = "Couldn't open " + p.name + ". Please try again."; }
+  if (want === tag) want = "";
   getting.delete(tag); drawMorning();
 }
 async function askPaper(date, p, tag) {
