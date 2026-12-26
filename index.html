@@ -4,291 +4,269 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#19191b">
+<meta name="apple-mobile-web-app-title" content="Paper-waffle">
+<meta name="theme-color" content="#f5b82e">
 <title>Paper-waffle</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.png">
+<script src="/vendor/pdf.min.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#19191b;--raised:#2a2a2d;--text:#f4f3f0;--soft:#a5a4a1;
-  --serif:ui-serif,"New York",Georgia,serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,sans-serif}
-button{font:inherit;color:inherit;background:none;border:0;padding:0}
-button:active,.add:active{opacity:.6}
+@font-face{font-family:Anek;src:url(/fonts/anek-latin.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Anek;src:url(/fonts/anek-devanagari.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+/* The ground takes the colour of the paper on top of the stack */
+:root{color-scheme:light dark;--ink:light-dark(#16181d,#f7f4ee);--soft:light-dark(#16181dc4,#f7f4eec4);
+  --ground:light-dark(#f5b82e,#6b4600);--sheet:light-dark(#fff,#25282e);--field:light-dark(#eef0f3,#363a42);--sheetink:light-dark(#16181d,#f4f4f2)}
+body[data-paper=et]{--ground:light-dark(#f8bfa3,#74402b)}
+body[data-paper=toi]{--ground:light-dark(#9fcaf2,#1c4a7a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--ground);color:var(--ink);font:17px/1.4 Anek,system-ui,sans-serif;transition:background-color .35s;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid currentColor;outline-offset:3px}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+.solid{height:54px;padding:3px 26px 0;border-radius:27px;background:var(--ink);color:var(--ground);font-size:19px;font-weight:650}
+.solid:active{transform:scale(.97)}
 
 /* Home */
-#home{max-width:560px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
-#date{color:var(--soft);font-size:15px}
-h1{margin:2px 0 0;font:700 34px/1.1 var(--serif);letter-spacing:-.01em}
-.add{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg)}
-#drive{display:flex;gap:8px;margin-bottom:8px}
-#link{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;color:var(--text);background:var(--raised);border:0;border-radius:10px}
-#get{height:46px;padding:0 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
-#get:disabled{opacity:.5}
-#note{min-height:20px;margin:0 0 14px;color:var(--soft);font-size:14px}
-/* Morning papers: a shelf of front pages */
-h2{margin:0;font:600 22px var(--serif)}
-#morning{margin:0 -20px 34px}
-#morning>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 20px}
-#days{display:flex;gap:2px;margin-right:-10px}
-#days button{height:44px;padding:0 10px;color:var(--soft);font-size:15px}
-#days .on{color:var(--text);font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
-#rows{display:flex;gap:16px;margin-top:8px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none}
-#rows::-webkit-scrollbar{display:none}
-.issue{flex:0 0 min(76%,340px);scroll-snap-align:start;text-align:left}
-.issue:disabled{opacity:1}
-.front{position:relative;display:flex;flex-direction:column;aspect-ratio:3/4.1;overflow:hidden;border-radius:3px;background:var(--paper) center top/cover no-repeat;color:#1b1b1d}
-.front>b{margin:18px 16px 0;padding-bottom:12px;border-bottom:3px double;font:700 clamp(25px,7.6vw,32px)/1.08 var(--serif);text-align:center;overflow-wrap:break-word}
-.front>span{margin:14px 16px;font-size:15px;text-align:center}
-.front>em{align-self:center;margin:auto 0 26px;padding:12px 26px;border-radius:24px;background:#1b1b1d;color:#fff;font-style:normal;font-weight:600}
-.front>i{position:absolute;left:0;bottom:0;height:6px;background:#c8321f}
-.issue .name{margin-top:12px;font-size:19px}
-.issue .meta{min-height:22px}
-#say{margin:10px 20px 0;color:var(--soft);font-size:15px}
+#home{max-width:600px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 0 calc(40px + env(safe-area-inset-bottom))}
+#home>header{display:flex;justify-content:space-between;align-items:center;padding:0 20px}
+h1{font-size:20px;font-weight:750;font-stretch:88%}
+#plus{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px}
+#plus svg{width:28px;height:28px;stroke-width:2.4}
+#days{display:flex;align-items:flex-end;gap:22px;padding:0 20px;min-height:116px}
+#days button{display:grid;justify-items:start;font-weight:600;color:var(--soft);min-width:44px;}
+#days b{font-size:38px;line-height:.95;font-weight:700;font-stretch:75%}
+#days .on{color:var(--ink);margin-right:auto}
+#days .on b{font-size:104px;line-height:.86;margin-bottom:-12px;font-weight:800;letter-spacing:-.02em}
+#deck{--w:min(66vw,290px);display:flex;gap:0;margin-top:12px;padding:10px calc(50% - var(--w)/2) 26px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#deck::-webkit-scrollbar{display:none}
+.issue{flex:0 0 var(--w);scroll-snap-align:center;scroll-snap-stop:always;will-change:transform}
+.front{position:relative;display:block;aspect-ratio:3/4.35;overflow:hidden;background:#fff center top/cover no-repeat;color:#16181d;box-shadow:0 1px 0 #0003,0 14px 22px -10px #0007}
+/* the fold across the middle of a broadsheet */
+.front::after{content:"";position:absolute;inset:46% 0 auto;height:8%;background:linear-gradient(#0000,#00000017 49%,#ffffff2e 51%,#fff0)}
+.blank b{display:block;margin:20px 16px 0;padding-bottom:10px;border-bottom:2px solid;font-size:clamp(24px,7vw,31px);line-height:1.05;font-weight:800;font-stretch:80%;text-align:center}
+.blank i{position:absolute;inset:108px 16px 18px;background:repeating-linear-gradient(#e3e5e8 0 5px,#fff0 5px 13px);-webkit-mask:linear-gradient(90deg,#000 0 30%,#0000 30% 35%,#000 35% 65%,#0000 65% 70%,#000 70%);mask:linear-gradient(90deg,#000 0 30%,#0000 30% 35%,#000 35% 65%,#0000 65% 70%,#000 70%)}
+#about{display:grid;justify-items:center;gap:2px;padding:0 20px;text-align:center}
+#name{font-size:29px;line-height:1.1;font-weight:780;font-stretch:84%}
+#sub{color:var(--soft);font-weight:500}
+#act{position:relative;overflow:hidden;min-width:232px;margin-top:14px;font-variant-numeric:tabular-nums}
+#act i{position:absolute;inset:0 auto 0 0;background:#8885;transition:width .2s}
+#act span{position:relative}
+#act:disabled{opacity:1;cursor:default;transform:none}
+#say{padding:12px 24px 0;text-align:center;font-weight:550}
 #say:empty{display:none}
-#sign{display:flex;gap:8px;margin:10px 20px 0}
-#adding{margin:-4px 0 26px;padding:16px;background:var(--raised);border-radius:12px}
-#adding .pdf{display:grid;place-items:center;height:48px;margin-bottom:12px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
-#adding input[type=url]{background:#3a3a3e}
-#adding form{margin:0}#adding #note{margin:8px 0 0;min-height:0}
-.add[aria-expanded=true] svg{transform:rotate(45deg)}
-#pass{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;color:var(--text);background:var(--raised);border:0;border-radius:10px}
-#sign button{height:46px;padding:0 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
-#own{margin-bottom:14px}
-button:focus-visible,input:focus-visible,.pdf:focus-within{outline:2px solid var(--text);outline-offset:3px}
-#list{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px}
-.paper{min-width:0}
-.paper:first-child,.empty{grid-column:1/-1}
-.open{display:block;width:100%;text-align:left}
-.cover{display:block;aspect-ratio:3/4;border-radius:3px;background:var(--raised) center top/cover no-repeat}
-.paper:first-child .cover{aspect-ratio:1/1.12}
-.name{display:block;margin-top:12px;font:600 16px/1.3 var(--serif);overflow-wrap:anywhere}
-.paper:first-child .name{font-size:22px}
-#own:not([hidden])+#list .paper{grid-column:auto}
-#own:not([hidden])+#list .cover{aspect-ratio:3/4}
-#own:not([hidden])+#list .name{font-size:16px}
-.meta{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px}
-.meta button{min-height:44px;padding-left:12px}
-.empty{padding:70px 20px;text-align:center;color:var(--soft)}
-.empty b{display:block;margin-bottom:6px;color:var(--text);font:600 22px var(--serif)}
+#sign{width:min(78vw,330px);margin:26px auto 10px;padding:22px 20px 24px;display:grid;gap:14px;background:#fff;color:#16181d;box-shadow:0 14px 22px -10px #0007}
+#sign h2{padding-bottom:10px;border-bottom:2px solid;font-size:33px;line-height:1;font-weight:800;font-stretch:78%;text-align:center}
+#sign p{font-size:17px}
+#sign input{height:50px;padding:3px 14px 0;border:2px solid #16181d;border-radius:0;background:#fff;color:#16181d;font-size:18px;width:100%}
+#sign button{background:#16181d;color:#fff;border-radius:0}
+#own{padding:38px 0 0}
+#own h2{padding:0 20px;font-size:23px;font-weight:750;font-stretch:88%}
+#list{display:flex;gap:16px;padding:12px 20px 4px;overflow-x:auto;scrollbar-width:none}
+.mine{flex:0 0 124px}
+.mine .open{display:block;width:100%;text-align:left}
+.mine .cover{display:block;aspect-ratio:3/4.2;background:#fff center top/cover no-repeat;box-shadow:0 8px 14px -8px #0008}
+.mine .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;font-weight:650;line-height:1.15;overflow-wrap:anywhere}
+.mine .del{min-height:44px;color:var(--soft);font-size:16px;text-decoration:underline;text-underline-offset:3px}
+#none{display:grid;justify-items:center;gap:8px;padding:64px 30px;text-align:center}
+#none h2{font-size:34px;line-height:1.05;font-weight:800;font-stretch:80%}
+#none .solid{margin-top:12px}
+
+/* Panels that rise from the bottom */
+dialog{width:100%;max-width:600px;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--sheet);color:var(--sheetink);max-height:none;overscroll-behavior:contain}
+dialog::backdrop{background:#0a0b0dA6}
+dialog[open]{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(60%)}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar h2{font-size:23px;font-weight:750;font-stretch:88%}
+.text{min-height:44px;padding:3px 4px 0;font-weight:650}
+#add .in{display:grid;gap:14px;padding:12px 20px calc(24px + env(safe-area-inset-bottom))}
+#add label.pdf{display:grid;place-items:center;height:56px;padding-top:3px;border-radius:12px;background:var(--sheetink);color:var(--sheet);font-size:19px;font-weight:650;cursor:pointer}
+#add .pdf input{position:absolute;opacity:0;width:1px;height:1px}
+#drive{display:grid;grid-template-columns:1fr auto;gap:10px}
+#drive span{grid-column:1/-1;font-weight:600;margin-bottom:-6px}
+#link{height:50px;padding:3px 14px 0;border:0;border-radius:12px;background:var(--field)}
+#get{height:50px;padding:3px 20px 0;border-radius:12px;background:var(--field);font-weight:700}
+#note:empty{display:none}
 
 /* Reader */
-#reader{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
-#view{position:relative;flex:1;min-height:0;overflow:auto;padding-top:calc(env(safe-area-inset-top) + var(--lift,0px));
-  touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#reader{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#24272d;color:#f4f4f2;animation:open .24s ease-out}
+@keyframes open{from{opacity:0;transform:scale(.96)}}
+#top{display:grid;grid-template-columns:44px minmax(0,1fr) 84px;align-items:center;padding:env(safe-area-inset-top) 8px 0;min-height:calc(50px + env(safe-area-inset-top))}
+#back{display:grid;place-items:center;height:44px}
+#title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:19px;font-weight:700;font-stretch:88%;padding-top:2px}
+#where{text-align:right;padding:2px 8px 0 0;font-variant-numeric:tabular-nums;color:#f4f4f2c4}
+#view{position:relative;flex:1;min-height:0;overflow:auto;padding-top:var(--lift,0px);touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 .zoomed #view{touch-action:pan-x pan-y}
 #page{display:block;width:100%}
 .turn{position:absolute;left:0;z-index:2;pointer-events:none}
-nav{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;
-  padding:6px 10px max(8px,calc(env(safe-area-inset-bottom) - 14px))}
-nav button{display:grid;place-items:center;min-width:44px;height:44px}
-#aa{font:600 20px var(--serif)}
-#strip{display:flex;gap:7px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 14px),transparent);
-  mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 14px),transparent)}
+nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 12px max(10px,calc(env(safe-area-inset-bottom) - 8px)) 0}
+#strip{display:flex;gap:8px;overflow-x:auto;padding:4px 14px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 #strip::-webkit-scrollbar{display:none}
-#strip button{position:relative;flex:none;min-width:0;height:54px;background:var(--raised);border-radius:2px;opacity:.45}
-#strip button.on{opacity:1;outline:2px solid var(--text);outline-offset:1px}
-#strip button.on::after{content:attr(data-page);position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
-  padding:0 6px;border-radius:9px;background:var(--bg);font:600 12px/18px -apple-system,system-ui,sans-serif}
-#strip canvas{display:block;width:100%;height:100%;border-radius:2px}
+#strip button{position:relative;flex:none;height:56px;background:#3a3e46;opacity:.55}
+#strip button.on{opacity:1;outline:3px solid #f5b82e;outline-offset:0}
+#strip canvas{display:block;width:100%;height:100%}
 #pages{display:none;justify-content:center;align-items:center}
-#num{min-width:78px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
-.zoomed #strip{display:none}
-.zoomed #pages{display:flex}
+#pages button{display:grid;place-items:center;width:52px;height:48px}
+#num{min-width:78px;text-align:center;font-variant-numeric:tabular-nums}
+.zoomed #strip{display:none}.zoomed #pages{display:flex}
+#ask{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:24px;background:#f4f4f2;color:#16181d;font-weight:700}
+#ask span{padding-top:3px}#ask svg{width:22px;height:22px}
 
-/* Look up and translate */
-#text{position:fixed;inset:0;z-index:3;padding-top:calc(44px + env(safe-area-inset-top));background:rgba(0,0,0,.6)}
-.sheet{height:100%;display:flex;flex-direction:column;padding:10px 20px calc(12px + env(safe-area-inset-bottom));background:var(--raised);border-radius:16px 16px 0 0}
-.top{display:flex;justify-content:space-between;align-items:center}
-.top h2{margin:0;font:600 20px var(--serif)}
-.top button{height:44px;font-weight:600}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;color:var(--soft);font-size:13px}
-.pick select{display:block;width:100%;height:42px;margin-top:4px;padding:0 10px;font-size:16px;color:var(--text);background:#3a3a3e;border:0;border-radius:9px}
-#words{flex:1;min-height:0;overflow:auto;margin:16px 0;font:20px/1.6 var(--serif);white-space:pre-wrap;-webkit-user-select:text;user-select:text}
-#trans{height:50px;border-radius:12px;background:var(--text);color:var(--bg);font-weight:600}
-[hidden]{display:none!important}
+/* Drawing round an article */
+#pick{position:absolute;inset:0;z-index:4;touch-action:none;cursor:crosshair;overflow:hidden}
+#box{position:absolute;box-shadow:0 0 0 2000px #0a0b0d99;border:3px solid #f5b82e;border-radius:3px}
+#box.idle{inset:0;width:auto;height:auto;border:0;background:#0a0b0d73;box-shadow:none}
+#hint{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px max(12px,env(safe-area-inset-bottom)) 18px;background:#f5b82e;color:#16181d;font-weight:650;line-height:1.2}
+#hint div{display:flex;gap:4px;flex:none}
+#hint button{min-height:44px;padding:3px 12px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* Sharing a clipping */
+#share .bar{padding:12px 12px 4px 20px}
+#stage{display:grid;place-items:center;height:min(50dvh,440px);margin:6px 20px 0;padding:16px;background:var(--field)}
+#stage img{max-width:100%;max-height:calc(min(50dvh,440px) - 32px);box-shadow:0 10px 20px -8px #0008;-webkit-touch-callout:default}
+#kind{display:grid;grid-template-columns:1fr 1fr;margin:14px 20px 0;border:2px solid var(--sheetink)}
+#kind button{height:46px;padding-top:3px;font-weight:650}
+#kind [aria-pressed=true]{background:var(--sheetink);color:var(--sheet)}
+#send{display:block;width:calc(100% - 40px);margin:14px 20px 0;background:var(--sheetink);color:var(--sheet)}
+#send:disabled{opacity:.5}
+#tip{padding:10px 24px calc(18px + env(safe-area-inset-bottom));text-align:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:700px){#days{min-height:88px}#days .on b{font-size:76px}#deck{--w:min(54vw,240px)}}
 </style>
 </head>
 <body>
-<div id="home">
-  <header>
-    <div><div id="date"></div><h1>Paper-waffle</h1></div>
-    <button class="add" id="plus" aria-label="Add a paper" aria-expanded="false" aria-controls="adding">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  </header>
-  <div id="adding" hidden>
-  <label class="pdf">Choose a PDF<input id="file" type="file" accept="application/pdf" hidden></label>
-  <form id="drive">
-    <input id="link" type="url" placeholder="Or paste a Drive link" aria-label="Google Drive link">
-    <button id="get">Add</button>
-  </form>
-  <p id="note" role="status"></p>
-  </div>
-  <section id="morning" hidden>
-    <div><h2>Morning papers</h2><div id="days"></div></div>
-    <form id="sign" hidden><input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button>Sign in</button></form>
-    <div id="rows"></div>
+<main id="home">
+  <header><h1>Paper-waffle</h1><button id="plus" aria-label="Add a paper"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></header>
+  <section id="morning" hidden aria-label="Morning papers">
+    <form id="sign" hidden>
+      <h2>Morning papers</h2><p>Sign in once on this phone to get your daily papers.</p>
+      <input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+      <button class="solid">Sign in</button>
+    </form>
+    <div id="shelf" hidden>
+      <div id="days"></div><div id="deck"></div>
+      <div id="about"><h2 id="name"></h2><p id="sub"></p><button id="act" class="solid"><i></i><span></span></button></div>
+    </div>
     <p id="say" role="status"></p>
   </section>
-  <h2 id="own" hidden>Your papers</h2>
-  <div id="list"></div>
-</div>
+  <section id="none" hidden><h2>Bring your newspaper</h2><p>Add a PDF from your phone or Google Drive, then turn its pages like the real thing.</p><button class="solid" id="first">Add a paper</button></section>
+  <section id="own" hidden><h2>Your papers</h2><div id="list"></div></section>
+</main>
+
+<dialog id="add" aria-label="Add a paper"><div class="in">
+  <div class="bar"><h2>Add a paper</h2><button class="text" data-shut>Close</button></div>
+  <label class="pdf">Choose a PDF<input id="file" type="file" accept="application/pdf"></label>
+  <form id="drive"><span id="dl">Google Drive link</span><input id="link" type="url" placeholder="Paste it here" aria-labelledby="dl"><button id="get">Add</button></form>
+  <p id="note" role="status"></p>
+</div></dialog>
 
 <div id="reader" hidden>
+  <div id="top"><button id="back" aria-label="Back to papers"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div id="title"></div><div id="where"></div></div>
   <div id="view"><canvas id="page"></canvas></div>
-  <nav>
-    <button id="back" aria-label="Back to papers"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button>
-    <div>
-      <div id="strip"></div>
-      <div id="pages">
-        <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span id="num"></span>
-        <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
-    </div>
-    <button id="aa" aria-label="Look up or translate">Aa</button>
+  <nav id="nav">
+    <div><div id="strip"></div>
+      <div id="pages"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="num"></span><button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    <button id="ask"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.500 8L12 3.500 16.500 8M6 12H5v8h14v-8h-1"/></svg><span>Share</span></button>
   </nav>
+  <div id="hint" hidden><span>Draw a box around an article</span><div><button id="all">Whole screen</button><button id="nopick">Cancel</button></div></div>
 </div>
 
-<div id="text" hidden>
-  <div class="sheet">
-    <div class="top"><h2>Article text</h2><button id="shut">Done</button></div>
-    <div class="pick">
-      <label>Paper is in <select id="from"></select></label>
-      <label>Translate to <select id="to"></select></label>
-    </div>
-    <div id="words"></div>
-    <button id="trans">Translate</button>
-  </div>
-</div>
+<dialog id="share" aria-label="Share clipping">
+  <div class="bar"><h2>Share clipping</h2><button class="text" data-shut>Done</button></div>
+  <div id="stage"><img id="shot" alt="Your clipping"></div>
+  <div id="kind"><button data-kind="clip">Clipping</button><button data-kind="story">Story</button></div>
+  <button class="solid" id="send">Share</button>
+  <p id="tip" role="status"></p>
+</dialog>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.js";
 const $ = id => document.getElementById(id);
-const make = (tag, cls = "", text = "") => {
-  const e = document.createElement(tag);
-  e.className = cls; e.textContent = text; return e;
-};
+const make = (tag, cls = "", text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
 const view = $("view"), canvas = $("page"), strip = $("strip");
 const MAX = 5, covers = {};
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let doc, id, n = 1, z = 1;
 const fail = e => alert("Something went wrong: " + (e?.message || e));
-$("date").textContent = new Date().toLocaleDateString("en-IN",
-  {weekday: "long", day: "numeric", month: "long"});
+const read = (k, d) => { try { return JSON.parse(localStorage[k]) ?? d; } catch { return d; } };
+const names = () => read("names", {}), mine = () => read("morning", {});
+const title = s => s.replace(/\.pdf$/i, "").replace(/_/g, " ").replace(/, \d+ \w+$/, "");
+const when = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", o);
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
+for (const b of document.querySelectorAll("[data-shut]")) b.onclick = () => b.closest("dialog").close();
+for (const d of document.querySelectorAll("dialog")) d.addEventListener("click", e => { if (e.target === d) d.close(); });
+$("plus").onclick = $("first").onclick = () => $("add").showModal();
 
-// Morning papers: saved by the server, copied to the phone on first tap, gone after three days
-function mine() { return JSON.parse(localStorage.morning || "{}"); }
-let papers = [], day = 0;
-
-// Saved papers
+// Papers kept on the phone
 const db = new Promise((ok, no) => {
   const r = indexedDB.open("papers", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("p", {keyPath: "id"});
-  r.onsuccess = () => ok(r.result);
-  r.onerror = () => no(r.error);
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
 async function store(mode, fn) {
   const t = (await db).transaction("p", mode), r = fn(t.objectStore("p"));
-  return new Promise((ok, no) => {
-    t.oncomplete = () => ok(r.result);
-    t.onerror = t.onabort = () => no(t.error);
-  });
+  return new Promise((ok, no) => { t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
 }
-function names() { return JSON.parse(localStorage.names || "{}"); }
 function list() {
   const daily = mine(), all = Object.entries(names()).reverse().filter(([k]) => !daily[k]);
-  $("own").hidden = $("morning").hidden || !all.length;
-  if (papers.length) drawMorning();
-  $("list").replaceChildren();
-  if (!all.length && !papers.length) {
-    const p = make("div", "empty");
-    p.append(make("b", "", "No papers yet"), "Tap + to choose a PDF or paste a Drive link.");
-    $("list").append(p);
-  }
-  for (const [key, name] of all) {
-    const card = make("div", "paper"), open = make("button", "open");
-    const cover = make("span", "cover"), meta = make("div", "meta");
+  $("own").hidden = !all.length;
+  $("none").hidden = !!all.length || !$("morning").hidden;
+  $("list").replaceChildren(...all.map(([key, name]) => {
+    const card = make("div", "mine"), open = make("button", "open"), cover = make("span", "cover"), del = make("button", "del", "Remove");
     if (covers[key]) cover.style.backgroundImage = "url(" + covers[key] + ")";
-    open.append(cover, make("span", "name", name.replace(/\.pdf$/i, "").replace(/_/g, " ")));
-    open.onclick = () => openPaper(key).catch(fail);
-    const total = localStorage["pages" + key], at = localStorage["page" + key] || 1;
-    const del = make("button", "", "Remove");
-    del.onclick = () => removePaper(key, name).catch(fail);
-    meta.append(make("span", "", "Page " + at + (total ? " of " + total : "")), del);
-    card.append(open, meta); $("list").append(card);
-  }
-}
-async function removePaper(key, name) {
-  if (!confirm("Remove " + name + "?")) return;
-  await dropPaper(key);
+    open.append(cover, make("span", "name", title(name))); open.onclick = () => openPaper(key).catch(fail);
+    del.ariaLabel = "Remove " + title(name);
+    del.onclick = async () => { if (confirm("Remove " + title(name) + "?")) await dropPaper(key).catch(fail); };
+    card.append(open, del); return card;
+  }));
+  if (papers.length) deal();
 }
 async function dropPaper(key) {
   await store("readwrite", s => { s.delete("cover" + key); return s.delete(key); });
-  const left = names(); delete left[key]; delete covers[key];
-  localStorage.names = JSON.stringify(left);
-  const m = mine(); delete m[key]; localStorage.morning = JSON.stringify(m);
+  const left = names(), m = mine(); delete left[key]; delete m[key]; delete covers[key];
+  localStorage.names = JSON.stringify(left); localStorage.morning = JSON.stringify(m);
   for (const k of ["page", "pages", "thumb"]) localStorage.removeItem(k + key);
   list();
 }
-
-// Adding papers: from the phone, or from a Google Drive link
-$("plus").onclick = () => {
-  const show = $("adding").hidden;
-  $("adding").hidden = !show; $("plus").ariaExpanded = show;
-};
 async function addPaper(name, data, daily, quiet) {
   const key = "k" + Date.now();
   await store("readwrite", s => s.put({id: key, data}));
   localStorage.names = JSON.stringify({...names(), [key]: name});
-  if (daily) localStorage.morning = JSON.stringify({...mine(), [key]: daily});
-  else if (!$("adding").hidden) $("plus").click();
+  if (daily) localStorage.morning = JSON.stringify({...mine(), [key]: daily}); else $("add").close();
   list();
   if (!quiet) await openPaper(key); else if (!$("home").hidden) makeCovers();
 }
 $("file").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { await addPaper(f.name, await f.arrayBuffer()); }
-  catch (err) { fail(err); }
+  try { await addPaper(f.name, await f.arrayBuffer()); } catch (err) { fail(err); }
   e.target.value = "";
 };
+async function pull(r, tell) {
+  const parts = [], stream = r.body.getReader(); let size = 0;
+  for (;;) { const {done, value} = await stream.read(); if (done) break; parts.push(value); size += value.length; tell(size); }
+  return new Blob(parts).arrayBuffer();
+}
 $("drive").onsubmit = async e => {
   e.preventDefault();
   const link = $("link").value.trim(), note = $("note");
-  if (link.includes("/folders/")) {
-    note.textContent = "That's a folder. Paste the link to one PDF."; return;
-  }
+  if (link.includes("/folders/")) { note.textContent = "That's a folder. Paste the link to one PDF."; return; }
   const m = link.match(/\/d\/([\w-]{20,})/) || link.match(/[?&]id=([\w-]{20,})/);
-  if (!m) { note.textContent = "That doesn't look like a Google Drive file link."; return; }
-  $("get").disabled = true; $("link").blur();
-  note.textContent = "Getting your paper…";
+  if (!m) { note.textContent = "That isn't a Google Drive file link."; return; }
+  $("get").disabled = true; $("link").blur(); note.textContent = "Getting your paper…";
   try {
     const r = await fetch("/api/drive?id=" + m[1]);
-    if (r.status === 403)
-      throw Error("Can't open it. The owner may have limited access or downloads.");
+    if (r.status === 403) throw Error("Google won't open that file. Its owner may have limited access.");
     if (!r.ok) throw Error("Couldn't get the paper. Please try again.");
-    const parts = [], stream = r.body.getReader();
-    let size = 0;
-    for (;;) {
-      const {done, value} = await stream.read();
-      if (done) break;
-      parts.push(value); size += value.length;
-      note.textContent = "Getting your paper… " + (size / 1e6).toFixed(1) + " MB";
-    }
-    const data = await new Blob(parts).arrayBuffer();
-    const head = new TextDecoder("latin1").decode(data.slice(0, 1024));
-    if (!head.includes("%PDF")) throw Error("That file isn't a PDF.");
+    const data = await pull(r, s => { note.textContent = "Getting your paper… " + (s / 1e6).toFixed(1) + " MB"; });
+    if (!new TextDecoder("latin1").decode(data.slice(0, 1024)).includes("%PDF")) throw Error("That file isn't a PDF.");
     await addPaper(decodeURIComponent(r.headers.get("x-name") || "Newspaper.pdf"), data);
     $("link").value = ""; note.textContent = "";
   } catch (err) { note.textContent = err.message; }
   $("get").disabled = false;
 };
-
-// Front-page pictures
 let making = false;
 async function makeCovers() {
   if (making) return;
@@ -305,10 +283,8 @@ async function makeCovers() {
         pdf = await pdfjsLib.getDocument({data: paper.data}).promise;
         const c = await draw(await pdf.getPage(1), a => 1000 / a.width);
         if (names()[key]) {
-          const url = c.toDataURL("image/jpeg", .8);
-          covers[key] = url;
-          localStorage["pages" + key] = pdf.numPages;
-          await store("readwrite", s => s.put({id: "cover" + key, url}));
+          covers[key] = c.toDataURL("image/jpeg", .85); localStorage["pages" + key] = pdf.numPages;
+          await store("readwrite", s => s.put({id: "cover" + key, url: covers[key]}));
         }
       }
       list();
@@ -317,6 +293,129 @@ async function makeCovers() {
   }
   making = false;
 }
+
+// Morning papers. The last known shelf is remembered, so it shows at once and without internet.
+let papers = read("shelf", []), day = 0, top_ = 0, want = "", filling = false;
+const getting = new Map(), HINDI = {patrika: "राजस्थान पत्रिका"};
+function look(d, p) {
+  const tag = d.date + p.id, key = Object.keys(mine()).find(k => mine()[k].date + mine()[k].id === tag);
+  return {tag, key, now: getting.get(tag), ready: !!key || p.size > 0, total: localStorage["pages" + key], page: +localStorage["page" + key] || 1};
+}
+async function loadMorning() {
+  try {
+    const r = await fetch("/api/papers");
+    if (r.status === 401) { papers = []; localStorage.removeItem("shelf"); $("sign").hidden = $("morning").hidden = false; $("shelf").hidden = true; list(); return; }
+    if (!r.ok) throw Error(r.status);
+    papers = (await r.json()).days; localStorage.shelf = JSON.stringify(papers);
+    const keep = papers.map(d => d.date);
+    for (const [key, p] of Object.entries(mine())) if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
+    list(); fill();
+  } catch (e) { if (!papers.length) $("morning").hidden = true; list(); }
+}
+let dealt = "";
+function deal() {
+  $("morning").hidden = $("shelf").hidden = false; $("sign").hidden = true;
+  day = Math.min(day, papers.length - 1);
+  $("days").replaceChildren(...papers.map((d, i) => {
+    const b = make("button", i === day ? "on" : ""); b.ariaPressed = i === day;
+    b.append(make("span", "", d.date === today() ? (i === day ? when(d.date, {weekday: "long"}) : "Today") : when(d.date, {weekday: i === day ? "long" : "short"})), make("b", "", +d.date.slice(8)));
+    b.ariaLabel = when(d.date, {weekday: "long", day: "numeric", month: "long"});
+    b.onclick = () => { day = i; $("say").textContent = ""; deal(); };
+    return b;
+  }));
+  const d = papers[day], sig = JSON.stringify(d.papers.map(p => { const s = look(d, p); return [s.tag, s.ready, !!covers[s.key]]; }));
+  if (sig !== dealt) {
+    const same = dealt.includes(d.date); dealt = sig;
+    $("deck").replaceChildren(...d.papers.map((p, i) => {
+      const s = look(d, p), b = make("button", "issue"), f = make("span", "front");
+      if (s.ready) f.style.backgroundImage = "url(" + (covers[s.key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")";
+      else { f.classList.add("blank"); f.append(make("b", "", HINDI[p.id] || p.name), make("i")); }
+      b.ariaLabel = p.name; b.append(f);
+      b.onclick = () => i === top_ ? go() : $("deck").children[i].scrollIntoView({behavior: calm() ? "auto" : "smooth", inline: "center", block: "nearest"});
+      return b;
+    }));
+    if (!same) { top_ = 0; $("deck").scrollLeft = 0; } else $("deck").scrollLeft = top_ * $("deck").firstChild.offsetWidth;
+  }
+  tilt(); about();
+}
+// Papers beside the top one lean back, as in a stack
+function tilt() {
+  const deck = $("deck"), w = deck.firstChild?.offsetWidth; if (!w) return;
+  const at = deck.scrollLeft / w;
+  [...deck.children].forEach((c, i) => {
+    const o = clamp(i - at, -1, 1), a = Math.abs(o);
+    c.style.transform = calm() ? "" : `translate(${-o * 9}%,${a * 5}%) rotate(${o * 5}deg) scale(${1 - a * .16})`;
+    c.style.zIndex = a < .5 ? 2 : 1;
+  });
+  const near = clamp(Math.round(at), 0, deck.children.length - 1);
+  if (near !== top_) { top_ = near; about(); }
+}
+$("deck").addEventListener("scroll", tilt, {passive: true});
+function about() {
+  const d = papers[day], p = d?.papers[top_]; if (!p) return;
+  const s = look(d, p), pct = s.now?.endsWith("%");
+  document.body.dataset.paper = p.id;
+  const tint = getComputedStyle(document.body).getPropertyValue("--ground").match(/#\w+/g);
+  if (tint) document.querySelector("meta[name=theme-color]").content = tint[matchMedia("(prefers-color-scheme:dark)").matches ? 1 : 0] || tint[0];
+  $("name").textContent = p.name;
+  $("sub").textContent = p.city + (s.total ? ", " + s.total + " pages" : s.ready ? "" : s.now ? "" : ", not here yet");
+  const b = $("act"), t = pct ? (want === s.tag ? "Opening " : "Saving ") + s.now : s.now ? "Getting it, up to 5 min"
+    : !s.ready ? "Get this paper" : s.page > 1 ? "Continue on page " + s.page : "Read";
+  b.lastChild.textContent = t; b.firstChild.style.width = pct ? s.now : 0; b.disabled = !!s.now && !pct;
+}
+function go() {
+  const d = papers[day], p = d.papers[top_], s = look(d, p);
+  if (s.now) { if (s.now.endsWith("%")) { want = s.tag; about(); } }
+  else if (s.key) openPaper(s.key).catch(fail);
+  else if (p.size) { want = s.tag; copyPaper(d.date, p, s.tag); }
+  else askPaper(d.date, p, s.tag);
+}
+$("act").onclick = go;
+async function fill() {
+  if (filling || navigator.connection?.saveData) return;
+  filling = true;
+  const d = papers[0];
+  for (const p of d ? d.papers : []) { const s = look(d, p); if (p.size && !s.now && !s.key) await copyPaper(d.date, p, s.tag); }
+  filling = false;
+}
+async function copyPaper(date, p, tag) {
+  getting.set(tag, "0%"); about(); $("say").textContent = "";
+  try {
+    const r = await fetch("/api/paper?date=" + date + "&id=" + p.id); if (!r.ok) throw Error(r.status);
+    const data = await pull(r, s => { const v = Math.min(99, Math.round(s / p.size * 100)) + "%"; if (v !== getting.get(tag)) { getting.set(tag, v); about(); } });
+    if (data.byteLength !== p.size) throw Error("short");
+    getting.delete(tag);
+    await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), data, {date, id: p.id}, want !== tag || $("home").hidden);
+  } catch (e) { if (want === tag) $("say").textContent = "Couldn't open " + p.name + ". Check your internet and try again."; }
+  if (want === tag) want = "";
+  getting.delete(tag); about();
+}
+async function askPaper(date, p, tag) {
+  getting.set(tag, "asking"); about(); $("say").textContent = "";
+  let r = "failed";
+  try { r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date})})).json()).result[p.id]; }
+  catch (e) { console.warn(e); }
+  getting.delete(tag);
+  if (/saved/.test(r)) {
+    want = tag; await loadMorning();
+    const got = papers.find(x => x.date === date)?.papers.find(x => x.id === p.id);
+    if (got?.size && !getting.has(tag) && want === tag) await copyPaper(date, got, tag);
+    return;
+  }
+  about();
+  $("say").textContent = {"not out yet": p.name + " isn't out yet. Try again later.", blocked: "InduPaper is refusing requests from this app."}[r]
+    || "Couldn't get " + p.name + ". Try again in a few minutes.";
+}
+$("sign").onsubmit = async e => {
+  e.preventDefault(); $("say").textContent = "";
+  try {
+    const r = await fetch("/api/login", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({password: $("pass").value})});
+    if (!r.ok) throw Error(r.status === 401 ? "That password isn't right. Try again." : "Couldn't sign in. Check your internet and try again.");
+    $("pass").value = ""; $("pass").blur(); await loadMorning();
+  } catch (err) { $("say").textContent = err.message; }
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !getting.size) loadMorning(); });
+addEventListener("resize", () => { if (!$("home").hidden) tilt(); });
 
 // Draw a PDF page on a new canvas
 async function draw(pg, size, started) {
@@ -351,7 +450,7 @@ async function openPaper(key) {
   if (old) old.destroy();
   id = key;
   localStorage["pages" + key] = doc.numPages;
-  $("home").hidden = true; $("reader").hidden = false;
+  $("home").hidden = true; $("reader").hidden = false; $("title").textContent = title(names()[key] || "");
   canvas.width = canvas.height = 1;
   await buildStrip();
   await show(+localStorage["page" + key] || 1);
@@ -361,7 +460,7 @@ async function show(p) {
   if (p < 1 || p > doc.numPages) return;
   const me = ++turnNo;
   n = p; localStorage["page" + id] = n;
-  $("num").textContent = n + " of " + doc.numPages;
+  $("num").textContent = $("where").textContent = n + " of " + doc.numPages;
   markStrip();
   if (task) task.cancel();
   const quick = await snap(p);
@@ -397,7 +496,7 @@ $("prev").onclick = () => flip(n - 1).catch(fail);
 $("next").onclick = () => flip(n + 1).catch(fail);
 $("back").onclick = () => {
   if (turn) return;
-  $("reader").hidden = true; $("home").hidden = false; list(); makeCovers();
+  stopPick(); $("reader").hidden = true; $("home").hidden = false; list(); makeCovers();
 };
 
 // The page turn. t is how far the top sheet is turned: 0 flat, 1 gone
@@ -623,177 +722,89 @@ view.addEventListener("touchcancel", () => {
 });
 view.addEventListener("gesturestart", e => e.preventDefault());
 
-// Dictionary and translation
-const langs = {English: ["eng", "en"], Hindi: ["hin", "hi"], French: ["fra", "fr"]};
-for (const [name, c] of Object.entries(langs)) {
-  $("from").add(new Option(name, c[0]));
-  $("to").add(new Option(name, c[1]));
-}
-$("from").value = localStorage.from || "eng";
-$("to").value = localStorage.to || "hi";
-
-let reader, readerLang, run = 0, picked = "", busy = Promise.resolve();
-async function recognise(img, lang) {
-  if (readerLang !== lang) {
-    if (reader) await reader.terminate();
-    reader = readerLang = null;
-    reader = await Tesseract.createWorker(lang);
-    readerLang = lang;
-  }
-  return (await reader.recognize(img)).data.text.trim();
-}
-async function readScreen() {
-  const me = ++run;
-  picked = ""; $("text").hidden = false;
-  $("words").textContent = "Reading… the first time in a language takes longer.";
-  try {
-    await ready;
-    const r = canvas.width / canvas.clientWidth;
-    const x = view.scrollLeft * r, y = Math.max(0, view.scrollTop - pad()) * r;
-    const w = Math.min(view.clientWidth * r, canvas.width - x);
-    const h = Math.min(view.clientHeight * r, canvas.height - y);
-    const crop = make("canvas");
-    crop.width = w; crop.height = h;
-    crop.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, w, h);
-    const lang = $("from").value;
-    const job = busy.then(() => me === run ? recognise(crop, lang) : "");
-    busy = job.catch(() => {});
-    const words = await job;
-    if (me === run) $("words").textContent = words || "No text found. Zoom in and try again.";
-  } catch (e) {
-    if (me === run) $("words").textContent = "Couldn't read this. Check your internet and try again.";
-  }
-}
-$("aa").onclick = readScreen;
-$("from").onchange = () => { localStorage.from = $("from").value; readScreen(); };
-$("to").onchange = () => { localStorage.to = $("to").value; };
-$("shut").onclick = () => { run++; $("text").hidden = true; };
-document.addEventListener("selectionchange", () => {
-  const s = String(getSelection()).trim(); if (s) picked = s;
-});
-$("trans").onclick = () => {
-  const q = (picked || $("words").textContent).slice(0, 1000);
-  window.open("https://translate.google.com/?sl=auto&tl=" + $("to").value +
-    "&op=translate&text=" + encodeURIComponent(q), "_blank");
+// Share: draw a box round an article, then send it as a picture
+let pick, start, crop, file, kind = "clip", run = 0;
+function stopPick() { pick?.remove(); pick = null; $("hint").hidden = true; $("nav").hidden = false; }
+$("ask").onclick = () => {
+  if (turn || pick) return;
+  pick = make("div"); pick.id = "pick"; const box = make("div", "idle"); box.id = "box"; pick.append(box);
+  const v = view.getBoundingClientRect(), host = $("reader").getBoundingClientRect();
+  Object.assign(pick.style, {inset: "auto", left: v.left - host.left + "px", top: v.top - host.top + "px", width: v.width + "px", height: v.height + "px"});
+  $("reader").append(pick); $("nav").hidden = true; $("hint").hidden = false;
+  const at = e => { const b = pick.getBoundingClientRect(); return [clamp(e.clientX - b.left, 0, b.width), clamp(e.clientY - b.top, 0, b.height)]; };
+  const rect = (a, b) => ({x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1])});
+  pick.onpointerdown = e => { start = at(e); pick.setPointerCapture(e.pointerId); };
+  pick.onpointermove = e => { if (!start) return; const r = rect(start, at(e)); box.className = ""; Object.assign(box.style, {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); };
+  pick.onpointercancel = () => { start = null; box.className = "idle"; box.removeAttribute("style"); };
+  pick.onpointerup = e => {
+    if (!start) return;
+    const r = rect(start, at(e)); start = null;
+    if (r.w < 40 || r.h < 24) { box.className = "idle"; box.removeAttribute("style"); return; }
+    take(r);
+  };
 };
-
-const getting = new Map();
-let want = "", filling = false;
-const nice = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", o);
-async function loadMorning() {
-  try {
-    const r = await fetch("/api/papers");
-    if (r.status === 401) { papers = []; $("sign").hidden = false; $("morning").hidden = false; list(); drawMorning(); return; }
-    if (!r.ok) throw Error();
-    papers = (await r.json()).days;
-    $("sign").hidden = true; $("morning").hidden = false;
-    const keep = papers.map(d => d.date);
-    for (const [key, p] of Object.entries(mine()))
-      if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
-    list(); fill();
-  } catch (e) { if (!papers.length) $("morning").hidden = true; }
+$("nopick").onclick = stopPick;
+$("all").onclick = () => take({x: 0, y: 0, w: view.clientWidth, h: view.clientHeight});
+addEventListener("resize", () => stopPick());
+async function take(r) {
+  stopPick(); await ready;
+  // The box is on screen; find the same area on the page
+  const k = canvas.width / canvas.clientWidth, x = clamp((view.scrollLeft + r.x) * k, 0, canvas.width), y = clamp((view.scrollTop + r.y - pad()) * k, 0, canvas.height);
+  const w = Math.min(r.w * k, canvas.width - x), h = Math.min(r.h * k, canvas.height - y);
+  if (w < 20 || h < 20) return;
+  crop = make("canvas"); crop.width = w; crop.height = h; // full detail, never scaled down
+  crop.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, crop.width, crop.height);
+  if (!$("share").open) $("share").showModal();
+  await compose().catch(fail);
 }
-function drawMorning() {
-  $("days").replaceChildren(...papers.map((d, i) => {
-    const b = make("button", i === day ? "on" : "", i ? nice(d.date, {weekday: "short"}) : "Today");
-    b.ariaPressed = i === day; b.onclick = () => { day = i; $("say").textContent = ""; drawMorning(); $("rows").scrollLeft = 0; };
-    return b;
-  }));
-  const d = papers[day];
-  const at = $("rows").scrollLeft;
-  $("rows").replaceChildren(...(d ? d.papers : []).map(p => {
-    const tag = d.date + p.id, here = Object.entries(mine()).find(([, m]) => m.date + m.id === tag);
-    const now = getting.get(tag), ready = here || p.size;
-    const b = make("button", "issue"); b.dataset.tag = tag;
-    const front = make("span", "front"), key = here?.[0];
-    front.style.setProperty("--paper", {patrika: "#fbf1cf", et: "#ffd9c4"}[p.id] || "#f6f5f1");
-    if (ready) front.style.backgroundImage = "url(" + (covers[key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")";
-    else {
-      front.append(make("b", "", p.name), make("span", "", p.city + ", " + nice(d.date, {day: "numeric", month: "long"})));
-      front.append(make("em", "", now ? "Getting it…" : day ? "Get this paper" : "Get today's paper"));
-    }
-    if (now?.endsWith("%")) { const bar = make("i"); bar.style.width = now; front.append(bar); }
-    const total = localStorage["pages" + key], page = localStorage["page" + key] || 1;
-    const state = now?.endsWith("%") ? (want === tag ? "Opening, " : "Saving, ") + now : now ? "Up to 5 minutes" : !ready ? "Not here yet"
-      : total ? (+page > 1 ? "Page " + page + " of " + total : total + " pages") : (p.size / 1e6).toFixed(0) + " MB";
-    const meta = make("span", "meta"); meta.append(make("span", "", p.city), make("span", "", state));
-    b.append(front, make("span", "name", p.name), meta);
-    b.disabled = !!now && !now.endsWith("%");
-    b.onclick = () => getting.has(tag) ? (want = tag, progress(tag)) : here ? openPaper(key).catch(fail) : p.size ? (want = tag, copyPaper(d.date, p, tag)) : askPaper(d.date, p, tag);
-    return b;
-  }));
-  $("rows").scrollLeft = at;
-}
-// Move one card's progress along without redrawing the shelf, so swipes and taps aren't lost
-function progress(tag) {
-  const b = $("rows").querySelector('[data-tag="' + tag + '"]'), now = getting.get(tag);
-  if (!b) return;
-  b.querySelector(".front>i").style.width = now;
-  b.querySelector(".meta").lastChild.textContent = (want === tag ? "Opening, " : "Saving, ") + now;
-}
-// Save today's papers to the phone before they're tapped, one at a time
-async function fill() {
-  if (filling || navigator.connection?.saveData) return;
-  filling = true;
-  const d = papers[0];
-  for (const p of d ? d.papers : []) {
-    const tag = d.date + p.id;
-    if (p.size && !getting.has(tag) && !Object.values(mine()).some(m => m.date + m.id === tag)) await copyPaper(d.date, p, tag);
+// The clipping carries its source, so whoever gets it knows where and when it was printed
+async function compose() {
+  const me = ++run, m = mine()[id], shelf = papers.flatMap(d => d.papers).find(p => p.id === m?.id);
+  for (const b of $("kind").children) b.ariaPressed = b.dataset.kind === kind;
+  $("send").disabled = true; $("tip").textContent = "";
+  await document.fonts.load("700 40px Anek").catch(() => {});
+  const name = $("title").textContent + (shelf ? ", " + shelf.city : ""), line = (m ? when(m.date, {day: "numeric", month: "long", year: "numeric"}) + ", page " : "Page ") + n;
+  const c = make("canvas"), g = c.getContext("2d");
+  const fit = (t, font, size, max) => { do g.font = font.replace("#", size); while (g.measureText(t).width > max && (size -= 1) > 10); };
+  if (kind === "clip") {
+    const edge = Math.round(Math.max(crop.width, 700) * .035), W = Math.max(crop.width, 700) + edge * 2, foot = Math.round(W * .095);
+    c.width = W; c.height = crop.height + edge * 2 + foot;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, c.height);
+    g.drawImage(crop, (W - crop.width) / 2, edge);
+    const y = crop.height + edge * 1.6, half = (W - edge * 3) / 2, size = Math.round(W * .036);
+    g.fillStyle = "#16181d"; g.fillRect(edge, y, W - edge * 2, Math.max(2, W / 500)); g.textBaseline = "middle";
+    fit(name, "750 #px Anek", size, half); g.fillText(name, edge, y + foot * .55);
+    fit(line, "500 #px Anek", size, half); g.textAlign = "right"; g.fillText(line, W - edge, y + foot * .55);
+  } else {
+    c.width = 1080; c.height = 1920;
+    g.fillStyle = {patrika: "#f5b82e", et: "#f8bfa3", toi: "#9fcaf2"}[m?.id] || "#f5b82e"; g.fillRect(0, 0, 1080, 1920);
+    const s = Math.min(920 / crop.width, 1240 / crop.height), w = crop.width * s, h = crop.height * s, y = 250 + (1240 - h) / 2;
+    g.save(); g.shadowColor = "#0006"; g.shadowBlur = 50; g.shadowOffsetY = 24; g.fillStyle = "#fff"; g.fillRect(540 - w / 2 - 20, y - 20, w + 40, h + 40); g.restore();
+    g.imageSmoothingQuality = "high"; g.drawImage(crop, 540 - w / 2, y, w, h);
+    g.fillStyle = "#16181d"; g.textAlign = "center";
+    fit(name, "800 #px Anek", 60, 920); g.fillText(name, 540, y + h + 120);
+    fit(line, "500 #px Anek", 40, 920); g.fillText(line, 540, y + h + 178);
   }
-  filling = false;
+  const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .95));
+  if (me !== run || !blob) return;
+  file = new File([blob], (name + " " + (m?.date || "") + " page " + n + (kind === "story" ? " story" : "")).replace(/[^\w ]+/g, "").trim().replace(/ +/g, "-") + ".jpg", {type: "image/jpeg"});
+  if ($("shot").src) URL.revokeObjectURL($("shot").src);
+  $("shot").src = URL.createObjectURL(blob);
+  const can = !!navigator.canShare?.({files: [file]});
+  $("send").textContent = can ? "Share" : "Save image"; $("send").disabled = false;
+  $("tip").textContent = !can ? "" : kind === "story" ? "Sized for Instagram Stories and WhatsApp Status." : "Send it to WhatsApp, Instagram, X and more, or save it to Photos.";
 }
-async function copyPaper(date, p, tag) {
-  const tell = t => { getting.set(tag, t); progress(tag); };
-  getting.set(tag, "0%"); drawMorning(); $("say").textContent = "";
-  try {
-    const r = await fetch("/api/paper?date=" + date + "&id=" + p.id);
-    if (!r.ok) throw Error();
-    const parts = [], stream = r.body.getReader();
-    let size = 0, last = 0;
-    for (;;) {
-      const {done, value} = await stream.read();
-      if (done) break;
-      parts.push(value); size += value.length;
-      const now = Math.min(99, Math.round(size / p.size * 100));
-      if (now >= last + 4) tell((last = now) + "%");
-    }
-    if (size !== p.size) throw Error();
-    await addPaper(p.name + ", " + nice(date, {day: "numeric", month: "short"}), await new Blob(parts).arrayBuffer(), {date, id: p.id},
-      want !== tag || $("home").hidden);
-  } catch (e) { if (want === tag) $("say").textContent = "Couldn't open " + p.name + ". Please try again."; }
-  if (want === tag) want = "";
-  getting.delete(tag); drawMorning();
-}
-async function askPaper(date, p, tag) {
-  getting.set(tag, "Getting…"); drawMorning();
-  $("say").textContent = "";
-  let r = "failed";
-  try {
-    r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({id: p.id, date})})).json()).result[p.id];
-  } catch (e) { console.warn(e); }
-  getting.delete(tag);
-  if (/saved/.test(r)) want = tag;
-  await loadMorning(); drawMorning();
-  const got = papers.find(x => x.date === date)?.papers.find(x => x.id === p.id);
-  if (want === tag && got?.size && !getting.has(tag)) return copyPaper(date, got, tag);
-  if (want === tag) return;
-  $("say").textContent = {saved: p.name + " is ready.", "already saved": p.name + " is ready.",
-    "not out yet": p.name + " isn't out yet. Try again later.",
-    blocked: "InduPaper is refusing requests from this app."}[r] || "Couldn't get " + p.name + ". Try again later.";
-}
-$("sign").onsubmit = async e => {
-  e.preventDefault(); $("say").textContent = "";
-  try {
-    const r = await fetch("/api/login", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({password: $("pass").value})});
-    if (!r.ok) throw Error(r.status === 401 ? "That password didn't work." : "Couldn't sign in. Please try again.");
-    $("pass").value = ""; await loadMorning();
-  } catch (err) { $("say").textContent = err.message; }
+for (const b of $("kind").children) b.onclick = () => { kind = b.dataset.kind; compose().catch(fail); };
+$("send").onclick = async () => {
+  if (navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); $("share").close(); }
+    catch (e) { if (e.name !== "AbortError") $("tip").textContent = "Your phone couldn't open sharing. Touch and hold the picture to save it."; }
+  } else { const a = make("a"); a.href = $("shot").src; a.download = file.name; a.click(); $("tip").textContent = "Saved to your downloads."; }
 };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !getting.size) loadMorning(); });
+$("share").addEventListener("close", () => { run++; });
 
 list(); makeCovers(); loadMorning();
+navigator.serviceWorker?.register("/sw.js").catch(() => {});
 </script>
 </body>
 </html>

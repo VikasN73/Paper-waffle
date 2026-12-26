@@ -1,6 +1,6 @@
 # Paper-waffle
 
-Read newspaper PDFs on your phone: add a PDF or a Google Drive link, swipe through pages, zoom into a column, and tap Aa to look up or translate.
+Read newspaper PDFs on your phone: add a PDF or a Google Drive link, turn pages, zoom into a column, and share a clipping: tap Share, draw a box round an article, then send it as a picture. Saved papers open without internet.
 
 ## Morning papers
 
@@ -25,3 +25,7 @@ An optional, password-protected section for the owner. Each morning it saves Raj
 - To change papers or editions, edit `lib/papers.js`.
 - If papers stop arriving, see Project > Logs and filter by `/api/cron`. InduPaper has no official feed, so a change on their side can break this.
 - `npm test` runs the tests.
+
+## Licences
+
+pdf.js (Apache 2.0) is in `vendor/`, and the Anek typeface (SIL Open Font License) is in `fonts/`.
