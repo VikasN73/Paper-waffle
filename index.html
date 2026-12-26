@@ -772,7 +772,12 @@ async function askPaper(date, p, tag) {
     r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"},
       body: JSON.stringify({id: p.id, date})})).json()).result[p.id];
   } catch (e) { console.warn(e); }
-  getting.delete(tag); await loadMorning(); drawMorning();
+  getting.delete(tag);
+  if (/saved/.test(r)) want = tag;
+  await loadMorning(); drawMorning();
+  const got = papers.find(x => x.date === date)?.papers.find(x => x.id === p.id);
+  if (want === tag && got?.size && !getting.has(tag)) return copyPaper(date, got, tag);
+  if (want === tag) return;
   $("say").textContent = {saved: p.name + " is ready.", "already saved": p.name + " is ready.",
     "not out yet": p.name + " isn't out yet. Try again later.",
     blocked: "InduPaper is refusing requests from this app."}[r] || "Couldn't get " + p.name + ". Try again later.";
