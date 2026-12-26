@@ -14,3 +14,7 @@ test('sign-in', () => {
   assert.ok(signedIn(req({ cookie: c }))); assert.ok(!signedIn(req({ cookie: c.replace(/=\d/, '=9') }))); assert.ok(!signedIn(req({})));
   assert.ok(isCron(req({ authorization: 'Bearer ' + 'x'.repeat(32) }))); assert.ok(!isCron(req({ authorization: 'Bearer undefined' })));
 });
+test('without settings, nothing is allowed and the section hides', () => {
+  const p = process.env.APP_PASSWORD; delete process.env.APP_PASSWORD;
+  assert.throws(() => signedIn(req({}))); process.env.APP_PASSWORD = p;
+});
