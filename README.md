@@ -1,0 +1,27 @@
+# Paper-waffle
+
+Read newspaper PDFs on your phone: add a PDF or a Google Drive link, swipe through pages, zoom into a column, and tap Aa to look up or translate.
+
+## Morning papers
+
+An optional, password-protected section for the owner. Each morning it saves Rajasthan Patrika (Udaipur), The Economic Times (Delhi) and The Times of India (Delhi) as PDFs, and deletes them after 3 days, on the server and on the phone. For one person's private reading: keep the password and the Blob store private. The papers belong to their publishers. Without the settings below, the section stays hidden.
+
+## Set it up on Vercel
+
+1. Merge the `morning-papers` branch into `main`. Vercel deploys it by itself.
+2. Project > Settings > Environment Variables, add for Production:
+   - `APP_PASSWORD`: what you type to open the app. Use a long one (12+ characters), used nowhere else.
+   - `CRON_SECRET`: a long random string. You never type this again.
+3. Project > Storage > Create Storage > Blob. Choose **Private** access and connect it to this project.
+4. Deployments > latest > Redeploy, so the new settings take effect.
+5. Open Paper-waffle on your phone, tap Sign in under Morning papers, then tap Get on a paper.
+
+## Good to know
+
+- Checks run around 6, 7, 8 and 10 am India time. On Vercel's free plan each can start up to half an hour either side.
+- Each check only fetches papers that are still missing.
+- Vercel opens InduPaper in a real browser and presses View, one paper per run. It does not disguise itself. If InduPaper refuses (`blocked` in the logs), stop and use another source.
+- Ads and analytics are not loaded, so the job does not create false ad views for InduPaper.
+- To change papers or editions, edit `lib/papers.js`.
+- If papers stop arriving, see Project > Logs and filter by `/api/cron`. InduPaper has no official feed, so a change on their side can break this.
+- `npm test` runs the tests.

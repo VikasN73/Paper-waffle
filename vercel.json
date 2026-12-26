@@ -1,0 +1,70 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "regions": [
+    "bom1"
+  ],
+  "functions": {
+    "api/cron/*.js": {
+      "maxDuration": 300,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+    },
+    "api/fetch.js": {
+      "maxDuration": 300,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+    },
+    "api/paper.js": {
+      "maxDuration": 120
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/patrika",
+      "schedule": "10 0 * * *"
+    },
+    {
+      "path": "/api/cron/et",
+      "schedule": "25 0 * * *"
+    },
+    {
+      "path": "/api/cron/toi",
+      "schedule": "40 0 * * *"
+    },
+    {
+      "path": "/api/cron/patrika",
+      "schedule": "10 1 * * *"
+    },
+    {
+      "path": "/api/cron/et",
+      "schedule": "25 1 * * *"
+    },
+    {
+      "path": "/api/cron/toi",
+      "schedule": "40 1 * * *"
+    },
+    {
+      "path": "/api/cron/patrika",
+      "schedule": "10 2 * * *"
+    },
+    {
+      "path": "/api/cron/et",
+      "schedule": "25 2 * * *"
+    },
+    {
+      "path": "/api/cron/toi",
+      "schedule": "40 2 * * *"
+    },
+    {
+      "path": "/api/cron/patrika",
+      "schedule": "10 4 * * *"
+    },
+    {
+      "path": "/api/cron/et",
+      "schedule": "25 4 * * *"
+    },
+    {
+      "path": "/api/cron/toi",
+      "schedule": "40 4 * * *"
+    }
+  ]
+}

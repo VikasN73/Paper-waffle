@@ -1,0 +1,20 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { indiaDate, keptDates } from '../lib/papers.js';
+process.env.APP_PASSWORD = 'correct horse battery'; process.env.CRON_SECRET = 'x'.repeat(32);
+const { signedIn, sessionCookie, isCron, goodPassword } = await import('../lib/auth.js');
+const req = h => new Request('http://x/', { headers: h });
+test('India date rolls over at 18:30 UTC', () => {
+  assert.equal(indiaDate(0, Date.parse('2026-12-26T18:29:00Z')), '2026-12-26');
+  assert.equal(indiaDate(0, Date.parse('2026-12-26T18:30:00Z')), '2026-12-27');
+  assert.deepEqual(keptDates(Date.parse('2027-01-01T03:00:00Z')), ['2027-01-01', '2026-12-31', '2026-12-30']);
+});
+test('sign-in', () => {
+  assert.ok(goodPassword('correct horse battery')); assert.ok(!goodPassword('no')); assert.ok(!goodPassword(undefined));
+  const c = sessionCookie().split(';')[0];
+  assert.ok(signedIn(req({ cookie: c }))); assert.ok(!signedIn(req({ cookie: c.replace(/=\d/, '=9') }))); assert.ok(!signedIn(req({})));
+  assert.ok(isCron(req({ authorization: 'Bearer ' + 'x'.repeat(32) }))); assert.ok(!isCron(req({ authorization: 'Bearer undefined' })));
+});
+test('without settings, nothing is allowed and the section hides', () => {
+  const p = process.env.APP_PASSWORD; delete process.env.APP_PASSWORD;
+  assert.throws(() => signedIn(req({}))); process.env.APP_PASSWORD = p;
+});

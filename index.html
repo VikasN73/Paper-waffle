@@ -28,6 +28,20 @@ h1{margin:2px 0 0;font:700 34px/1.1 var(--serif);letter-spacing:-.01em}
 #get{height:46px;padding:0 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
 #get:disabled{opacity:.5}
 #note{min-height:20px;margin:0 0 14px;color:var(--soft);font-size:14px}
+#morning{margin:0 0 24px;padding:14px 16px 6px;background:var(--raised);border-radius:12px}
+#morning h2{margin:0 0 8px;font:600 20px var(--serif)}
+#days{display:flex;gap:8px;margin-bottom:4px}
+#days button{flex:1;height:44px;border-radius:9px;color:var(--soft);font-size:15px}
+#days .on{background:#3a3a3e;color:var(--text)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;border-top:1px solid #3a3a3e}
+.row b{display:block;font:600 16px/1.3 var(--serif)}
+.row span span,#say{color:var(--soft);font-size:14px}
+.row i{flex:none;font-style:normal;font-weight:600}
+.row:disabled{opacity:.6}
+#say{margin:6px 0}
+#sign{display:flex;gap:8px;margin-bottom:8px}
+#pass{flex:1;min-width:0;height:46px;padding:0 14px;font-size:16px;color:var(--text);background:#3a3a3e;border:0;border-radius:10px}
+#sign button{height:46px;padding:0 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:600}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px}
 .paper{min-width:0}
 .paper:first-child,.empty{grid-column:1/-1}
@@ -92,6 +106,13 @@ nav button{display:grid;place-items:center;min-width:44px;height:44px}
     <button id="get">Add</button>
   </form>
   <p id="note"></p>
+  <section id="morning" hidden>
+    <h2>Morning papers</h2>
+    <form id="sign" hidden><input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button>Sign in</button></form>
+    <div id="days"></div>
+    <div id="rows"></div>
+    <p id="say" role="status"></p>
+  </section>
   <div id="list"></div>
 </div>
 
@@ -177,9 +198,13 @@ function list() {
 }
 async function removePaper(key, name) {
   if (!confirm("Remove " + name + "?")) return;
+  await dropPaper(key);
+}
+async function dropPaper(key) {
   await store("readwrite", s => { s.delete("cover" + key); return s.delete(key); });
   const left = names(); delete left[key]; delete covers[key];
   localStorage.names = JSON.stringify(left);
+  const m = mine(); delete m[key]; localStorage.morning = JSON.stringify(m);
   for (const k of ["page", "pages", "thumb"]) localStorage.removeItem(k + key);
   list();
 }
@@ -190,6 +215,7 @@ async function addPaper(name, data) {
   await store("readwrite", s => s.put({id: key, data}));
   localStorage.names = JSON.stringify({...names(), [key]: name});
   list(); await openPaper(key);
+  return key;
 }
 $("file").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -618,7 +644,87 @@ $("trans").onclick = () => {
     "&op=translate&text=" + encodeURIComponent(q), "_blank");
 };
 
-list(); makeCovers();
+// Morning papers: saved by the server, copied to the phone on first tap, gone after three days
+function mine() { return JSON.parse(localStorage.morning || "{}"); }
+let papers = [], day = 0;
+const getting = new Map();
+const nice = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", o);
+async function loadMorning() {
+  try {
+    const r = await fetch("/api/papers");
+    if (r.status === 401) { papers = []; $("sign").hidden = false; $("morning").hidden = false; drawMorning(); return; }
+    if (!r.ok) throw Error();
+    papers = (await r.json()).days;
+    $("sign").hidden = true; $("morning").hidden = false;
+    const keep = papers.map(d => d.date);
+    for (const [key, p] of Object.entries(mine()))
+      if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
+    drawMorning();
+  } catch (e) { if (!papers.length) $("morning").hidden = true; }
+}
+function drawMorning() {
+  $("days").replaceChildren(...papers.map((d, i) => {
+    const b = make("button", i === day ? "on" : "", i ? nice(d.date, {weekday: "long"}) : "Today");
+    b.ariaPressed = i === day; b.onclick = () => { day = i; $("say").textContent = ""; drawMorning(); };
+    return b;
+  }));
+  const d = papers[day];
+  $("rows").replaceChildren(...(d ? d.papers : []).map(p => {
+    const tag = d.date + p.id, here = Object.entries(mine()).find(([, m]) => m.date + m.id === tag);
+    const b = make("button", "row"), left = make("span");
+    left.append(make("b", "", p.name), make("span", "", p.city));
+    b.append(left, make("i", "", getting.get(tag) || (here || p.size ? "Read" : day ? "Not saved" : "Get")));
+    b.disabled = getting.has(tag) || (!here && !p.size && day > 0);
+    b.onclick = () => here ? openPaper(here[0]).catch(fail) : p.size ? copyPaper(d.date, p, tag) : askPaper(p, tag);
+    return b;
+  }));
+}
+async function copyPaper(date, p, tag) {
+  const tell = t => { getting.set(tag, t); drawMorning(); };
+  tell("0%"); $("say").textContent = "";
+  try {
+    const r = await fetch("/api/paper?date=" + date + "&id=" + p.id);
+    if (!r.ok) throw Error();
+    const parts = [], stream = r.body.getReader();
+    let size = 0, last = 0;
+    for (;;) {
+      const {done, value} = await stream.read();
+      if (done) break;
+      parts.push(value); size += value.length;
+      const now = Math.min(99, Math.round(size / p.size * 100));
+      if (now >= last + 4) tell((last = now) + "%");
+    }
+    if (size !== p.size) throw Error();
+    const key = await addPaper(p.name + ", " + nice(date, {day: "numeric", month: "short"}), await new Blob(parts).arrayBuffer());
+    localStorage.morning = JSON.stringify({...mine(), [key]: {date, id: p.id}});
+  } catch (e) { $("say").textContent = "Couldn't open " + p.name + ". Please try again."; }
+  getting.delete(tag); drawMorning();
+}
+async function askPaper(p, tag) {
+  getting.set(tag, "Getting…"); drawMorning();
+  $("say").textContent = "This can take up to 5 minutes.";
+  let r = "failed";
+  try {
+    r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({id: p.id})})).json()).result[p.id];
+  } catch (e) { console.warn(e); }
+  getting.delete(tag); await loadMorning(); drawMorning();
+  $("say").textContent = {saved: p.name + " is ready.", "already saved": p.name + " is ready.",
+    "not out yet": p.name + " isn't out yet. Try again later.",
+    blocked: "InduPaper is refusing requests from this app."}[r] || "Couldn't get " + p.name + ". Try again later.";
+}
+$("sign").onsubmit = async e => {
+  e.preventDefault(); $("say").textContent = "";
+  try {
+    const r = await fetch("/api/login", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({password: $("pass").value})});
+    if (!r.ok) throw Error(r.status === 401 ? "That password didn't work." : "Couldn't sign in. Please try again.");
+    $("pass").value = ""; await loadMorning();
+  } catch (err) { $("say").textContent = err.message; }
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !getting.size) loadMorning(); });
+
+list(); makeCovers(); loadMorning();
 </script>
 </body>
 </html>
