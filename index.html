@@ -707,16 +707,16 @@ function drawMorning() {
     if (ready) front.style.backgroundImage = "url(" + (covers[key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")";
     else {
       front.append(make("b", "", p.name), make("span", "", p.city + ", " + nice(d.date, {day: "numeric", month: "long"})));
-      if (!day) front.append(make("em", "", now ? "Getting it…" : "Get today's paper"));
+      front.append(make("em", "", now ? "Getting it…" : day ? "Get this paper" : "Get today's paper"));
     }
     if (now?.endsWith("%")) { const bar = make("i"); bar.style.width = now; front.append(bar); }
     const total = localStorage["pages" + key], page = localStorage["page" + key] || 1;
-    const state = now?.endsWith("%") ? "Opening, " + now : now ? "Up to 5 minutes" : !ready ? (day ? "Not saved" : "Not here yet")
+    const state = now?.endsWith("%") ? "Opening, " + now : now ? "Up to 5 minutes" : !ready ? "Not here yet"
       : total ? (+page > 1 ? "Page " + page + " of " + total : total + " pages") : (p.size / 1e6).toFixed(0) + " MB";
     const meta = make("span", "meta"); meta.append(make("span", "", p.city), make("span", "", state));
     b.append(front, make("span", "name", p.name), meta);
-    b.disabled = !!now || (!ready && day > 0);
-    b.onclick = () => here ? openPaper(key).catch(fail) : p.size ? copyPaper(d.date, p, tag) : askPaper(p, tag);
+    b.disabled = !!now;
+    b.onclick = () => here ? openPaper(key).catch(fail) : p.size ? copyPaper(d.date, p, tag) : askPaper(d.date, p, tag);
     return b;
   }));
   $("rows").scrollLeft = at;
@@ -741,13 +741,13 @@ async function copyPaper(date, p, tag) {
   } catch (e) { $("say").textContent = "Couldn't open " + p.name + ". Please try again."; }
   getting.delete(tag); drawMorning();
 }
-async function askPaper(p, tag) {
+async function askPaper(date, p, tag) {
   getting.set(tag, "Getting…"); drawMorning();
   $("say").textContent = "";
   let r = "failed";
   try {
     r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"},
-      body: JSON.stringify({id: p.id})})).json()).result[p.id];
+      body: JSON.stringify({id: p.id, date})})).json()).result[p.id];
   } catch (e) { console.warn(e); }
   getting.delete(tag); await loadMorning(); drawMorning();
   $("say").textContent = {saved: p.name + " is ready.", "already saved": p.name + " is ready.",
