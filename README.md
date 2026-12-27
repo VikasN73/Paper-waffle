@@ -28,4 +28,4 @@ An optional, password-protected section for the owner. Each morning it saves Raj
 
 ## Licences
 
-pdf.js (Apache 2.0) is in `vendor/`, and the Anek typeface (SIL Open Font License) is in `fonts/`.
+pdf.js (Apache 2.0) is in `vendor/`, and the typefaces (SIL Open Font License) are in `fonts/`.
