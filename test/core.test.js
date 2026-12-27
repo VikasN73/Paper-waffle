@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { indiaDate, keptDates, papersOn, PAPERS } from '../lib/papers.js';
+import { indiaDate, keptDates, papersOn, PAPERS, early } from '../lib/papers.js';
 process.env.APP_PASSWORD = 'correct horse battery'; process.env.CRON_SECRET = 'x'.repeat(32);
 const { signedIn, sessionCookie, isCron, goodPassword } = await import('../lib/auth.js');
 const req = h => new Request('http://x/', { headers: h });
@@ -31,3 +31,9 @@ test('Business Standard has no Sunday edition, and every paper is checked each m
   for (const p of PAPERS) assert.ok(crons.some(c => c.path === '/api/cron/' + p.id), p.id);
   assert.ok(crons.every(c => PAPERS.some(p => c.path.endsWith('/' + p.id))));
 });
+test('Dainik Bhaskar is not asked for before 7:30 India time', () => {
+  const p = PAPERS.find(x => x.id === 'db');
+  assert.ok(early(p, '2026-12-28', Date.parse('2026-12-28T01:59:00Z'))); assert.ok(!early(p, '2026-12-28', Date.parse('2026-12-28T02:00:00Z')));
+  assert.ok(!early(p, '2026-12-27', Date.parse('2026-12-28T01:00:00Z'))); assert.ok(!early(PAPERS.find(x => x.id === 'et'), '2026-12-28', Date.parse('2026-12-28T00:00:00Z')));
+});
+test('papers are listed alphabetically', () => assert.deepEqual(PAPERS.map(p => p.name), ['Business Standard', 'Dainik Bhaskar', 'Economic Times', 'Hindustan Times', 'Rajasthan Patrika', 'Times of India']));
