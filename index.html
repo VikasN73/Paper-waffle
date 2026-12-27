@@ -140,7 +140,12 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
 #send{width:calc(100% - 32px);margin:16px 16px 0}
 #send:disabled{opacity:.45}
 #tip{padding:10px 24px calc(18px + env(safe-area-inset-bottom));color:var(--second);font-size:13px;text-align:center}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition:none!important}.wait .ring{animation:turn 2s linear infinite!important}}
+.still *,.still *::before,.still *::after{animation-duration:0s!important;transition:none!important}.still .wait .ring{animation:turn 2s linear infinite!important}
+#motion{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;margin-top:6px;padding:8px 14px 8px 16px;border-radius:14px;background:var(--raised);cursor:pointer}
+#motion small{display:block;color:var(--second);font-size:13px}
+#motion input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:51px;height:31px;margin:0;border-radius:16px;background:var(--fill);transition:background .2s;cursor:pointer}
+#motion input::before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026,0 1px 1px #00000029;transition:transform .22s}
+#motion input:checked{background:light-dark(#34c759,#30d158)}#motion input:checked::before{transform:translateX(20px)}
 </style>
 </head>
 <body>
@@ -164,6 +169,7 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
   <label class="pdf big">Choose a PDF<input id="file" type="file" accept="application/pdf"></label>
   <form id="drive"><span id="dl">Google Drive link</span><input id="link" type="url" placeholder="Paste it here" aria-labelledby="dl"><button id="get">Add from Drive</button></form>
   <p id="note" role="status"></p>
+  <label id="motion"><span>Motion Effects<small id="why"></small></span><input id="moves" type="checkbox"></label>
 </div></dialog>
 
 <div id="reader" hidden>
@@ -293,9 +299,18 @@ async function store(mode, fn) {
   const t = (await db).transaction("p", mode), r = fn(t.objectStore("p"));
   return new Promise((ok, no) => { t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
 }
-// Motion. Every move shows where something came from or went, is short, and is skipped when the
-// phone is set to Reduce Motion.
-const SPRING = "cubic-bezier(.22,.9,.28,1)";
+// Motion. Every move shows where something came from or went, and is short. The switch in the
+// "+" sheet turns it off; visitors who haven't signed in follow their phone's Reduce Motion setting.
+const quiet_ = matchMedia("(prefers-reduced-motion: reduce)");
+const calm = () => localStorage.motion ? localStorage.motion === "off" : quiet_.matches && !papers.length;
+function motionSwitch() {
+  document.documentElement.classList.toggle("still", calm()); $("moves").checked = !calm();
+  $("why").textContent = quiet_.matches ? "On here even though your phone's Reduce Motion is on" : "Papers land, open and lift as you use them";
+  if (calm()) $("why").textContent = "Off";
+}
+$("moves").onchange = e => { localStorage.motion = e.target.checked ? "on" : "off"; motionSwitch(); };
+quiet_.addEventListener?.("change", motionSwitch);
+const SPRING = "cubic-bezier(.22,.9,.28,1)", BOUNCE = "cubic-bezier(.24,1.32,.4,1)";
 const move = (el, frames, ms, more) => calm() || !el?.animate ? null : el.animate(frames, {duration: ms, easing: SPRING, fill: "backwards", ...more});
 const over = a => a ? a.finished.catch(() => {}) : Promise.resolve();
 const cardOf = key => { const m = mine()[key], t = m ? m.date + m.id : [...coming].find(([, c]) => c.key === key)?.[0]; return document.querySelector(t ? '[data-tag="' + t + '"] .pic' : '[data-key="' + key + '"] .pic'); };
@@ -309,11 +324,13 @@ function ghost(from, to, paint, ms) {
   document.body.append(g);
   return {g, a: move(g, [{transform: at(from), borderRadius: "6px"}, {transform: at(to), borderRadius: "0px"}], ms)};
 }
-let dealtDay = null, introAt = 0, introDir = 0;
+let dealtDay = null, introAt = 0, introDir = 0, shown = false, leftAt = 0;
+requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { shown = true; if (papers.length) replay(); }, 180)));
+function replay() { dealtDay = null; $("deck").style.opacity = ""; deal(); }
 function list() {
   const daily = mine(), all = Object.entries(names()).reverse().filter(([k]) => !daily[k]);
   $("own").hidden = !all.length;
-  $("none").hidden = !!all.length || !$("morning").hidden;
+  $("none").hidden = !!all.length || !!papers.length || !$("morning").hidden;
   $("list").replaceChildren(...all.map(([key, name]) => {
     const card = make("div", "mine"); card.dataset.key = key;
     const open = make("button", "open"), cover = make("span", "pic"), del = make("button", "del", "Remove");
@@ -425,15 +442,17 @@ function deal() {
     b.onclick = () => { day = i; $("say").textContent = ""; deal(); };
     return b;
   }));
+  motionSwitch();
   $("days").style.cssText = "--n:" + papers.length + ";--i:" + day;
   $("deck").replaceChildren(...papers[day].papers.map(p => story(papers[day], p)));
   about();
   // First look: papers land one by one. Changing day: they slide in from that side
+  if (!shown) { if (!calm()) $("deck").style.opacity = 0; return; }
   if (dealtDay !== day) { introDir = dealtDay === null ? 0 : Math.sign(day - dealtDay); dealtDay = day; introAt = performance.now(); }
   const gone = performance.now() - introAt;
-  if (gone < 900 && !$("home").hidden) [...$("deck").children].forEach((c, i) => {
-    const a = introDir ? move(c, [{opacity: 0, transform: `translateX(${introDir * 44}px)`}, {opacity: 1, transform: "none"}], 320, {delay: i * 35})
-      : move(c, [{opacity: 0, transform: `translateY(-46px) rotate(${i % 2 ? 2.5 : -2.5}deg) scale(1.05)`}, {opacity: 1, transform: "none"}], 460, {delay: i * 90});
+  if (gone < 1100 && !$("home").hidden) [...$("deck").children].forEach((c, i) => {
+    const a = introDir ? move(c, [{opacity: 0, transform: `translateX(${introDir * 120}px)`}, {opacity: 1, transform: "none"}], 420, {delay: i * 60})
+      : move(c, [{opacity: 0, transform: `translateY(-90px) rotate(${i % 2 ? 5 : -5}deg) scale(1.12)`}, {opacity: 1, offset: .45}, {opacity: 1, transform: "none"}], 640, {delay: i * 130, easing: BOUNCE});
     if (a) a.currentTime = gone; // carries on smoothly if the list is redrawn midway
   });
 }
@@ -458,7 +477,7 @@ function about() {
     const first = coming.get(s.tag)?.l.cover?.(), pic = box.querySelector(".pic");
     if (first && pic.classList.contains("none")) { pic.classList.remove("none"); pic.replaceChildren(); pic.style.backgroundImage = "url(" + first + ")";
       // The front page prints from top to bottom
-      move(pic, [{clipPath: "inset(0 0 100% 0)", transform: "translateY(-10px)"}, {clipPath: "inset(0 0 0% 0)", transform: "none"}], 750, {easing: "cubic-bezier(.4,.1,.3,1)"}); }
+      move(pic, [{clipPath: "inset(0 0 100% 0)", transform: "translateY(-10px)"}, {clipPath: "inset(0 0 0% 0)", transform: "none"}], 1000, {easing: "cubic-bezier(.4,.1,.3,1)"}); }
     const get = box.querySelector(".get"), ring = box.querySelector(".ring");
     ring.style.display = s.now ? "" : "none"; get.hidden = !!s.now;
     ring.style.setProperty("--p", m ? m[1] / m[2] * 100 : 0);
@@ -532,7 +551,11 @@ $("sign").onsubmit = async e => {
     $("pass").value = ""; $("pass").blur(); await loadMorning();
   } catch (err) { $("say").textContent = err.message; }
 };
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !getting.size) loadMorning(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { leftAt = Date.now(); return; }
+  if (papers.length && !$("home").hidden && Date.now() - leftAt > 6e5) setTimeout(replay, 150);
+  if (!getting.size) loadMorning();
+});
 
 // Draw a PDF page on a new canvas
 async function draw(pg, size, started) {
@@ -559,26 +582,32 @@ function snap(p) {
 }
 
 // Reading pages
+let flying = null, opening = 0;
 async function openPaper(key, stream) {
-  const old = doc, next = stream || await openDoc((await store("readonly", s => s.get(key))).data, !!mine()[key]);
-  doc = next;
-  snaps.clear(); pending.clear();
-  if (old) old.destroy();
-  id = key;
-  localStorage["pages" + key] = doc.numPages;
-  const card = cardOf(key), from = card?.getBoundingClientRect(), fly = !calm() && !$("home").hidden && inView(from) && card.style.backgroundImage;
-  homeAt = scrollY;
-  $("home").hidden = true; $("reader").hidden = false; $("title").textContent = stream ? stream.name : title(names()[key] || "");
-  canvas.width = canvas.height = 1;
-  let g;
-  canvas.style.visibility = fly ? "hidden" : "";
-  if (fly) { const w = view.clientWidth; g = ghost(from, {left: 0, top: pad() + 44, width: w, height: w * from.height / from.width}, card, 400); }
+  const me = ++opening, card = cardOf(key), from = card?.getBoundingClientRect(), fly = !calm() && !$("home").hidden && inView(from) && card.style.backgroundImage;
+  const saved_ = stream ? null : store("readonly", s => s.get(key)); saved_?.catch(() => {});
+  homeAt = scrollY; id = key;
+  $("home").hidden = true; $("reader").hidden = false; $("title").textContent = stream ? stream.name : title(names()[key] || ""); $("where").textContent = "";
+  strip.replaceChildren(); canvas.width = canvas.height = 1; canvas.style.visibility = fly ? "hidden" : ""; bars(true);
+  if (fly) {
+    // The paper starts growing the moment it's tapped. The real page is prepared behind it
+    const w = view.clientWidth; flying = ghost(from, {left: 0, top: $("top").offsetHeight, width: w, height: w * from.height / from.width}, card, 520);
+    await over(flying.a);
+  }
   try {
-    await buildStrip(); bars(true);
+    const old = doc, next = stream || await openDoc((await saved_).data, !!mine()[key]);
+    if (me !== opening) return;
+    doc = next; snaps.clear(); pending.clear(); if (old && old !== next) old.destroy();
+    localStorage["pages" + key] = doc.numPages;
+    await buildStrip();
     await show(+localStorage["page" + key] || 1);
-  } finally {
-    if (g) { await over(g.a); canvas.style.visibility = ""; await over(move(g.g, [{opacity: 1}, {opacity: 0}], 140, {easing: "linear", fill: "forwards"})); g.g.remove(); }
-    canvas.style.visibility = "";
+  } catch (e) { if (me === opening) { $("reader").hidden = true; $("home").hidden = false; } throw e; }
+  finally {
+    if (me === opening) {
+      canvas.style.visibility = "";
+      const g = flying; flying = null;
+      if (g) { await over(move(g.g, [{opacity: 1}, {opacity: 0}], 180, {easing: "linear", fill: "forwards"})); g.g.remove(); }
+    }
   }
 }
 let homeAt = 0;
@@ -641,7 +670,7 @@ $("prev").onclick = () => flip(n - 1).catch(fail);
 $("next").onclick = () => flip(n + 1).catch(fail);
 $("back").onclick = () => {
   if (turn) return;
-  stopPick();
+  stopPick(); opening++; flying?.g.remove(); flying = null; canvas.style.visibility = "";
   let snap_, from;
   if (!calm() && canvas.width > 1 && atBase()) {
     from = canvas.getBoundingClientRect(); snap_ = make("canvas"); snap_.width = Math.round(from.width * 2); snap_.height = Math.round(from.height * 2);
@@ -650,14 +679,13 @@ $("back").onclick = () => {
   $("reader").hidden = true; $("home").hidden = false; list(); scrollTo(0, homeAt);
   const to = snap_ && cardOf(id)?.getBoundingClientRect();
   if (inView(to)) {
-    const g = ghost(from, to, snap_, 380); move($("home"), [{opacity: .3}, {opacity: 1}], 260);
+    const g = ghost(from, to, snap_, 480); move($("home"), [{opacity: 0, transform: "scale(.94)"}, {opacity: 1, transform: "none"}], 420);
     over(g.a).then(() => over(move(g.g, [{opacity: 1}, {opacity: 0}], 160, {easing: "linear", fill: "forwards"}))).then(() => { g.g.remove(); makeCovers(); });
   } else makeCovers();
 };
 
 // The page turn. t is how far the top sheet is turned: 0 flat, 1 gone
 let turn = null;
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function begin(to, low = true) {
   let under = snaps.get(to);
   if (turn || !under || to < 1 || to > doc.numPages) return false;
@@ -964,13 +992,13 @@ async function take(r) {
     const at = {left: spot_.left + r.x, top: spot_.top + r.y, width: r.w, height: r.h}, up = {left: at.left - r.w * .03, top: at.top - 26 - r.h * .03, width: r.w * 1.06, height: r.h * 1.06};
     const flash = make("div"); flash.id = "flash"; $("reader").append(flash);
     over(move(flash, [{opacity: .75}, {opacity: 0}], 260, {easing: "ease-out", fill: "forwards"})).then(() => flash.remove());
-    const g = ghost(at, up, lift, 300); await over(g.a); setTimeout(() => g.g.remove(), 260);
+    const g = ghost(at, up, lift, 380); await over(g.a); setTimeout(() => g.g.remove(), 260);
   }
   $("shot").style.visibility = "hidden";
   if (!$("share").open) $("share").showModal();
   try { await compose(); await $("shot").decode?.().catch(() => {}); } catch (e) { fail(e); }
   $("shot").style.visibility = "";
-  move($("shot"), [{opacity: 0, transform: "translateY(-30px) rotate(-3deg) scale(1.08)"}, {opacity: 1, transform: "none"}], 420);
+  move($("shot"), [{opacity: 0, transform: "translateY(-30px) rotate(-6deg) scale(1.15)"}, {opacity: 1, transform: "none"}], 620, {easing: BOUNCE});
 }
 // The clipping carries its source, so whoever gets it knows where and when it was printed
 async function compose() {
@@ -1023,7 +1051,7 @@ $("send").onclick = async () => {
 };
 $("share").addEventListener("close", () => { run++; bars(true, 1800); });
 
-list(); makeCovers(); loadMorning();
+motionSwitch(); list(); makeCovers(); loadMorning();
 navigator.serviceWorker?.register("/sw.js").catch(() => {});
 </script>
 </body>
