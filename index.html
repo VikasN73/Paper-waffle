@@ -18,7 +18,7 @@
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--label);font:17px/1.3 -apple-system,BlinkMacSystemFont,system-ui,"Inter","Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;letter-spacing:inherit}
-button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;text-align:inherit}
+button{padding:0;border:0;background:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;touch-action:manipulation;text-align:inherit}
 button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--tint);outline-offset:2px}
 button:active{opacity:.55}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -75,7 +75,7 @@ dialog[open]{animation:rise .32s cubic-bezier(.2,.85,.25,1)}
 @keyframes rise{from{transform:translateY(100%)}}
 .bar{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:0 16px}
 .bar h2{grid-column:2;font-size:17px;font-weight:600;text-align:center}
-.bar .link{font-weight:600;text-align:right}
+.bar [data-shut]{grid-column:3;font-weight:600;text-align:right}
 #add .in{display:grid;gap:12px;padding:10px 16px calc(24px + env(safe-area-inset-bottom))}
 #add label.pdf{display:grid;place-items:center;cursor:pointer}
 #add .pdf input{position:absolute;opacity:0;width:1px;height:1px}
@@ -113,11 +113,18 @@ nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;alig
 #ask svg{width:27px;height:27px;stroke-width:1.8}
 
 /* Choosing an article */
-#pick{position:absolute;inset:0;z-index:4;touch-action:none;cursor:crosshair;overflow:hidden}
-#box{position:absolute;border-radius:4px;box-shadow:0 0 0 2000px #0009;outline:2px solid #fff}
-#box.idle{inset:0;width:auto;height:auto;outline:0;background:#0006;box-shadow:none}
-#hint{flex:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:70px;padding:8px 16px max(8px,calc(env(safe-area-inset-bottom) - 8px));border-top:.5px solid var(--sep);font-size:13px;color:var(--second);text-align:center}
-#hint .link{font-size:17px}
+#pick{position:absolute;z-index:4;touch-action:none;cursor:crosshair;overflow:hidden}
+#box{position:absolute;cursor:move;box-shadow:0 0 0 2000px #0009;outline:1px solid #fffc;
+  background:linear-gradient(90deg,#0000 calc(33.33% - .5px),#ffffff8c 0 calc(33.33% + .5px),#0000 0 calc(66.66% - .5px),#ffffff8c 0 calc(66.66% + .5px),#0000 0),linear-gradient(#0000 calc(33.33% - .5px),#ffffff8c 0 calc(33.33% + .5px),#0000 0 calc(66.66% - .5px),#ffffff8c 0 calc(66.66% + .5px),#0000 0)}
+#box:not(.moving){background:none}
+/* Corner brackets and side grips, as when cropping a photo */
+#box i{position:absolute;width:24px;height:24px;border:0 solid #fff;filter:drop-shadow(0 0 1px #0008);pointer-events:none}
+#box .nw{left:-4px;top:-4px;border-width:4px 0 0 4px}#box .ne{right:-4px;top:-4px;border-width:4px 4px 0 0}
+#box .sw{left:-4px;bottom:-4px;border-width:0 0 4px 4px}#box .se{right:-4px;bottom:-4px;border-width:0 4px 4px 0}
+#box .n,#box .s{left:calc(50% - 12px);height:4px;background:#fff}#box .n{top:-4px}#box .s{bottom:-4px}
+#box .w,#box .e{top:calc(50% - 12px);width:4px;background:#fff}#box .w{left:-4px}#box .e{right:-4px}
+#hint{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:71px;padding:8px 16px max(8px,calc(env(safe-area-inset-bottom) - 8px));border-top:.5px solid var(--sep)}
+#hint :last-child{font-weight:600;text-align:right}
 
 /* Sharing a clipping */
 #stage{display:grid;place-items:center;height:min(50dvh,430px);margin:10px 16px 0}
@@ -160,11 +167,11 @@ nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;alig
       <div id="pages"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="num"></span><button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
     <button id="ask" aria-label="Share an article"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M7 11H5.500v9h13v-9H17"/></svg></button>
   </nav>
-  <div id="hint" hidden><button id="nopick" class="link">Cancel</button><span>Draw a box round an article</span><button id="all" class="link">Select All</button></div>
+  <div id="hint" hidden><button id="nopick" class="link">Cancel</button><button id="all" class="link">Select All</button><button id="use" class="link">Next</button></div>
 </div>
 
 <dialog id="share" aria-label="Share clipping">
-  <div class="bar"><h2>Clipping</h2><button class="link" data-shut>Done</button></div>
+  <div class="bar"><button class="link" id="again">Adjust</button><h2>Clipping</h2><button class="link" data-shut>Done</button></div>
   <div id="stage"><img id="shot" alt="Your clipping"></div>
   <div id="kind" class="seg"><button data-kind="clip">Clipping</button><button data-kind="story">Story</button></div>
   <button class="big" id="send">Share</button>
@@ -783,28 +790,65 @@ view.addEventListener("touchcancel", () => {
 view.addEventListener("gesturestart", e => e.preventDefault());
 
 // Share: draw a box round an article, then send it as a picture
-let pick, start, crop, file, kind = "clip", run = 0;
-function stopPick() { pick?.remove(); pick = null; $("hint").hidden = true; $("nav").hidden = false; }
-$("ask").onclick = () => {
+let pick, frame, crop, file, kind = "clip", run = 0;
+function stopPick() {
+  if (!pick) return;
+  pick.remove(); pick = null; $("hint").hidden = true; $("nav").hidden = false;
+  $("title").textContent = $("title").dataset.was; $("back").style.visibility = $("where").style.visibility = "";
+}
+function startPick(keep) {
   if (turn || pick) return;
-  pick = make("div"); pick.id = "pick"; const box = make("div", "idle"); box.id = "box"; pick.append(box);
-  const v = view.getBoundingClientRect(), host = $("reader").getBoundingClientRect();
-  Object.assign(pick.style, {inset: "auto", left: v.left - host.left + "px", top: v.top - host.top + "px", width: v.width + "px", height: v.height + "px"});
-  $("reader").append(pick); $("nav").hidden = true; $("hint").hidden = false;
-  const at = e => { const b = pick.getBoundingClientRect(); return [clamp(e.clientX - b.left, 0, b.width), clamp(e.clientY - b.top, 0, b.height)]; };
-  const rect = (a, b) => ({x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1])});
-  pick.onpointerdown = e => { start = at(e); pick.setPointerCapture(e.pointerId); };
-  pick.onpointermove = e => { if (!start) return; const r = rect(start, at(e)); box.className = ""; Object.assign(box.style, {left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px"}); };
-  pick.onpointercancel = () => { start = null; box.className = "idle"; box.removeAttribute("style"); };
-  pick.onpointerup = e => {
-    if (!start) return;
-    const r = rect(start, at(e)); start = null;
-    if (r.w < 40 || r.h < 24) { box.className = "idle"; box.removeAttribute("style"); return; }
-    take(r);
+  $("nav").hidden = true; $("hint").hidden = false;
+  $("title").dataset.was = $("title").textContent; $("title").textContent = "Adjust Frame"; $("back").style.visibility = $("where").style.visibility = "hidden";
+  const v = view.getBoundingClientRect(), host = $("reader").getBoundingClientRect(), c = canvas.getBoundingClientRect();
+  pick = make("div"); pick.id = "pick";
+  Object.assign(pick.style, {left: v.left - host.left + "px", top: v.top - host.top + "px", width: v.width + "px", height: v.height + "px"});
+  // The frame stays on the part of the page you can see
+  const L = Math.max(0, c.left - v.left), T = Math.max(0, c.top - v.top), Rt = Math.min(v.width, c.right - v.left), B = Math.min(v.height, c.bottom - v.top), MIN = 44;
+  const box = make("div"); box.id = "box"; for (const k of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) box.append(make("i", k));
+  pick.append(box); $("reader").append(pick);
+  const set = r => { frame = r; Object.assign(box.style, {left: r.l + "px", top: r.t + "px", width: r.r - r.l + "px", height: r.b - r.t + "px"}); };
+  pick.all = () => set({l: L, t: T, r: Rt, b: B});
+  const w = Rt - L, h = B - T;
+  if (keep && frame) set({l: clamp(frame.l, L, Rt), t: clamp(frame.t, T, B), r: clamp(frame.r, L, Rt), b: clamp(frame.b, T, B)});
+  else set({l: L + w * .08, t: T + h * .2, r: Rt - w * .08, b: T + h * .62});
+  let drag = null;
+  pick.onpointerdown = e => {
+    if (drag) return;
+    const o = pick.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, f = frame, near = 26;
+    const inX = x > f.l - near && x < f.r + near, inY = y > f.t - near && y < f.b + near, mid = (a, b) => Math.min(near, (b - a) / 3);
+    let ex = "", ey = "";
+    if (inX && inY) {
+      ex = x < f.l + mid(f.l, f.r) ? "l" : x > f.r - mid(f.l, f.r) ? "r" : "";
+      ey = y < f.t + mid(f.t, f.b) ? "t" : y > f.b - mid(f.t, f.b) ? "b" : "";
+    }
+    // On an edge: resize. Inside: move. Outside: draw a new frame
+    drag = {id: e.pointerId, x, y, f: {...f}, ex, ey, how: ex || ey ? "size" : inX && inY ? "move" : "new"};
+    pick.setPointerCapture(e.pointerId); box.className = "moving";
   };
-};
+  pick.onpointermove = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const o = pick.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, dx = x - drag.x, dy = y - drag.y, f = {...drag.f};
+    if (drag.how === "move") {
+      const mx = clamp(dx, L - f.l, Rt - f.r), my = clamp(dy, T - f.t, B - f.b);
+      set({l: f.l + mx, r: f.r + mx, t: f.t + my, b: f.b + my});
+    } else if (drag.how === "size") {
+      if (drag.ex === "l") f.l = clamp(f.l + dx, L, f.r - MIN); if (drag.ex === "r") f.r = clamp(f.r + dx, f.l + MIN, Rt);
+      if (drag.ey === "t") f.t = clamp(f.t + dy, T, f.b - MIN); if (drag.ey === "b") f.b = clamp(f.b + dy, f.t + MIN, B);
+      set(f);
+    } else if (Math.hypot(dx, dy) > 12) {
+      const px = clamp(drag.x, L, Rt), py = clamp(drag.y, T, B), qx = clamp(x, L, Rt), qy = clamp(y, T, B);
+      const l = Math.min(px, qx), t = Math.min(py, qy);
+      set({l: Math.min(l, Rt - MIN), t: Math.min(t, B - MIN), r: Math.max(px, qx, Math.min(l, Rt - MIN) + MIN), b: Math.max(py, qy, Math.min(t, B - MIN) + MIN)});
+    }
+  };
+  pick.onpointerup = pick.onpointercancel = e => { if (drag && e.pointerId === drag.id) { drag = null; box.className = ""; } };
+}
+$("ask").onclick = () => startPick();
 $("nopick").onclick = stopPick;
-$("all").onclick = () => take({x: 0, y: 0, w: view.clientWidth, h: view.clientHeight});
+$("all").onclick = () => pick?.all();
+$("use").onclick = () => take({x: frame.l, y: frame.t, w: frame.r - frame.l, h: frame.b - frame.t}).catch(fail);
+$("again").onclick = () => { $("share").close(); startPick(true); };
 addEventListener("resize", () => stopPick());
 async function take(r) {
   stopPick(); await ready;

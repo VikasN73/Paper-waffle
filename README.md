@@ -1,6 +1,6 @@
 # Paper-waffle
 
-Read newspaper PDFs on your phone: add a PDF or a Google Drive link, turn pages, zoom into a column, and share a clipping: tap Share, draw a box round an article, then send it as a picture. Saved papers open without internet.
+Read newspaper PDFs on your phone: add a PDF or a Google Drive link, turn pages, zoom into a column, and share a clipping: tap Share, adjust the frame round an article, then send it as a picture. Saved papers open without internet.
 
 ## Morning papers
 
