@@ -20,6 +20,7 @@ addEventListener("push", e => {
   let m = {}; try { m = e.data.json(); } catch {}
   e.waitUntil(registration.showNotification(m.title || "Papers", {body: m.body || "", icon: "/icon.png", tag: "papers", data: "/"}).catch(() => {}).then(() => m.date && gather().catch(e => console.warn(e))));
 });
+addEventListener("periodicsync", e => { if (e.tag === "papers") e.waitUntil(gather().catch(() => {})); });
 addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil(clients.matchAll({type: "window"}).then(l => l[0] ? l[0].focus() : clients.openWindow("/")));

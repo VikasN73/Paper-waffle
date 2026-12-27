@@ -1,1 +1,31 @@
-{"name":"Paper-waffle","short_name":"Paper-waffle","start_url":"/","display":"standalone","background_color":"#10284d","theme_color":"#10284d","icons":[{"src":"/icon.png","sizes":"512x512","type":"image/png"}]}
+{
+  "id": "/",
+  "name": "Paper-waffle",
+  "short_name": "Paper-waffle",
+  "description": "Your morning papers, saved for reading offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10284d",
+  "theme_color": "#10284d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-mask.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
