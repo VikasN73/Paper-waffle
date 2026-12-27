@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone, so saved papers open without internet.
-const NAME = "waffle-3", SHELL = ["/", "/vendor/pdf.min.js", "/vendor/pdf.worker.min.js", "/fonts/news.woff2", "/icon.png"];
+const NAME = "waffle-4", SHELL = ["/", "/vendor/pdf.min.js", "/vendor/pdf.worker.min.js", "/icon.png"];
 addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(SHELL)).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener("fetch", e => {
