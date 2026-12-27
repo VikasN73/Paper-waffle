@@ -86,31 +86,36 @@ dialog[open]{animation:rise .32s cubic-bezier(.2,.85,.25,1)}
 #note{padding:0 16px;color:var(--second);font-size:13px}#note:empty{display:none}
 
 /* Reader */
-#reader{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:light-dark(#e5e5ea,#000);animation:open .26s cubic-bezier(.2,.85,.25,1)}
+#reader{position:fixed;inset:0;overflow:hidden;background:light-dark(#e5e5ea,#000);animation:open .26s cubic-bezier(.2,.85,.25,1)}
 @keyframes open{from{opacity:0;transform:scale(.95)}}
-#top,nav,#hint{background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+#top,nav,#hint{position:absolute;inset:0 0 auto;z-index:5;transition:transform .28s cubic-bezier(.3,.7,.2,1);background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
 #top{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;padding:env(safe-area-inset-top) 8px 0;min-height:calc(44px + env(safe-area-inset-top));border-bottom:.5px solid var(--sep)}
 #back{display:flex;align-items:center;height:44px;color:var(--tinttext)}
 #back svg{width:26px;height:26px;margin-right:-1px;stroke-width:2.3}
 #title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;text-align:center}
 #where{padding-right:8px;color:var(--second);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
-#view{position:relative;flex:1;min-height:0;overflow:auto;padding-top:var(--lift,0px);touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#view{position:absolute;inset:0;overflow:auto;scrollbar-width:none;padding-top:calc(env(safe-area-inset-top) + var(--lift,0px));touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #view.wait #page{opacity:.35;transition:opacity .2s}
+#view::-webkit-scrollbar{display:none}
 .zoomed #view{touch-action:pan-x pan-y}
 #page{display:block;width:100%}
 .turn{position:absolute;left:0;z-index:2;pointer-events:none}
-nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 10px max(8px,calc(env(safe-area-inset-bottom) - 8px)) 0;border-top:.5px solid var(--sep)}
+nav,#hint{inset:auto 0 0}
+.quiet #top{transform:translateY(-101%)}.quiet nav{transform:translateY(101%)}
+nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0;align-items:center;padding:8px 10px max(8px,calc(env(safe-area-inset-bottom) - 8px)) 0;border-top:.5px solid var(--sep)}
 #strip{display:flex;gap:8px;overflow-x:auto;padding:3px 14px;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
-#strip button{position:relative;flex:none;height:54px;border-radius:4px;overflow:hidden;background:var(--fill);opacity:.7}
+#strip button{position:relative;flex:none;height:var(--th,54px);aspect-ratio:var(--shape,.64);border-radius:4px;overflow:hidden;background:var(--fill);opacity:.7}
 #strip button.on{opacity:1;box-shadow:0 0 0 2.5px var(--tint)}
 #strip canvas{display:block;width:100%;height:100%}
 #pages{display:none;justify-content:center;align-items:center;color:var(--tinttext)}
 #pages button{display:grid;place-items:center;width:52px;height:48px}
 #num{min-width:78px;color:var(--label);font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
 .zoomed #strip{display:none}.zoomed #pages{display:flex}
-#ask{display:grid;place-items:center;width:48px;height:48px;color:var(--tinttext)}
-#ask svg{width:27px;height:27px;stroke-width:1.8}
+#ask,#fit{display:grid;place-items:center;width:46px;height:48px;color:var(--tinttext)}
+#ask svg,#fit svg{width:26px;height:26px;stroke-width:1.8}
+#coach{position:absolute;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));z-index:5;transform:translateX(-50%);width:max-content;max-width:calc(100% - 48px);padding:10px 18px;border-radius:20px;background:#1c1c1ee6;color:#fff;font-size:15px;text-align:center;pointer-events:none;transition:opacity .3s}
+.quiet #coach{opacity:0}
 
 /* Choosing an article */
 #pick{position:absolute;z-index:4;touch-action:none;cursor:crosshair;overflow:hidden}
@@ -123,7 +128,7 @@ nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;alig
 #box .sw{left:-4px;bottom:-4px;border-width:0 0 4px 4px}#box .se{right:-4px;bottom:-4px;border-width:0 4px 4px 0}
 #box .n,#box .s{left:calc(50% - 12px);height:4px;background:#fff}#box .n{top:-4px}#box .s{bottom:-4px}
 #box .w,#box .e{top:calc(50% - 12px);width:4px;background:#fff}#box .w{left:-4px}#box .e{right:-4px}
-#hint{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:71px;padding:8px 16px max(8px,calc(env(safe-area-inset-bottom) - 8px));border-top:.5px solid var(--sep)}
+#hint{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:71px;padding:8px 16px max(8px,calc(env(safe-area-inset-bottom) - 8px));border-top:.5px solid var(--sep)}
 #hint :last-child{font-weight:600;text-align:right}
 
 /* Sharing a clipping */
@@ -165,8 +170,10 @@ nav{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;alig
   <nav id="nav">
     <div><div id="strip"></div>
       <div id="pages"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="num"></span><button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    <button id="fit"></button>
     <button id="ask" aria-label="Share an article"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M7 11H5.500v9h13v-9H17"/></svg></button>
   </nav>
+  <div id="coach" hidden>Swipe to move across the page. Swipe again to turn it.</div>
   <div id="hint" hidden><button id="nopick" class="link">Cancel</button><button id="all" class="link">Select All</button><button id="use" class="link">Next</button></div>
 </div>
 
@@ -514,10 +521,14 @@ async function openPaper(key, stream) {
   $("home").hidden = true; $("reader").hidden = false; $("title").textContent = stream ? stream.name : title(names()[key] || "");
   canvas.width = canvas.height = 1;
   await buildStrip();
+  bars(true);
   await show(+localStorage["page" + key] || 1);
+  const seen = +localStorage.coached || 0; $("coach").hidden = whole() || base <= 1 || seen >= 2 || !coarse;
+  if (!$("coach").hidden) localStorage.coached = seen + 1;
+  bars(true, $("coach").hidden ? 1800 : 4000);
 }
 let ready = Promise.resolve(), task, turnNo = 0;
-async function show(p) {
+async function show(p, side = 0) {
   if (p < 1 || p > doc.numPages) return;
   const me = ++turnNo;
   n = p; localStorage["page" + id] = n;
@@ -535,7 +546,7 @@ async function show(p) {
   const k = Math.max(1, Math.min(full / quick.width, Math.sqrt((doc.exact ? 16e6 : 12e6) / (quick.width * quick.height))));
   canvas.width = Math.round(quick.width * k); canvas.height = Math.round(quick.height * k);
   canvas.getContext("2d").drawImage(quick, 0, 0, canvas.width, canvas.height);
-  setZoom(1); centre(); view.scrollTo(0, 0);
+  relay(side);
   ready = sharpen(p, me);
 }
 async function sharpen(p, me) {
@@ -553,17 +564,46 @@ async function sharpen(p, me) {
     if (e.name !== "RenderingCancelledException") console.warn(e);
   }
 }
-function centre() {
-  view.style.setProperty("--lift", "0px");
-  const free = view.clientHeight - pad() - view.clientWidth * canvas.height / canvas.width;
-  view.style.setProperty("--lift", Math.max(0, free / 2) + "px");
+// Two ways to look at a page. "Fill" uses the full height of the screen: bigger text, and a swipe
+// moves across before it turns. "Whole" shows the entire page, with large previews in the space below.
+let base = 1, cropping = false, hush;
+const whole = () => cropping || localStorage.fit === "whole";
+const atBase = () => Math.abs(z - base) < .03;
+const across = () => Math.max(0, view.scrollWidth - view.clientWidth);
+const coarse = matchMedia("(pointer: coarse)").matches;
+const FILL = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>', ALL = '<svg viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>';
+function layout() {
+  const set = (k, v) => $("reader").style.setProperty(k, v), bar = 44;
+  set("--lift", "0px");
+  const H = view.clientHeight, safe = pad(), foot = parseFloat(getComputedStyle($("nav")).paddingBottom) || 8, page = view.clientWidth * canvas.height / canvas.width;
+  let lift = bar, thumb = 54;
+  if (whole()) {
+    base = 1;
+    const free = H - safe - bar - page;
+    thumb = clamp(free - foot - 26, 54, 176);
+    lift += Math.max(0, free - foot - 26 - thumb) / 2 + Math.min(8, Math.max(0, free - 80));
+  } else {
+    base = clamp((H - safe - (safe > 20 ? 14 : 0)) / page, 1, 1.75);
+    if (base > 1) lift = Math.max(0, (H - safe - page * base) / 2);
+  }
+  set("--lift", lift + "px"); set("--th", Math.round(thumb) + "px"); set("--shape", canvas.width / canvas.height);
+  $("fit").innerHTML = whole() ? FILL : ALL; $("fit").ariaLabel = whole() ? "Fill the screen" : "Show the whole page";
 }
-addEventListener("resize", () => { if (!$("reader").hidden && z === 1) centre(); });
+function bars(on, forMs) {
+  clearTimeout(hush); $("reader").classList.toggle("quiet", !on);
+  if (!on) setTimeout(() => { $("coach").hidden = true; }, 300);
+  if (on && forMs && coarse) hush = setTimeout(() => { if (!pick && !(whole() && atBase())) bars(false); }, forMs);
+}
+function relay(side = 0) { layout(); applyZoom(base); view.scrollTo(side ? across() : 0, 0); markStrip(); }
+function setFit(v) { $("coach").hidden = true; localStorage.fit = v; relay(); bars(true, 1800); }
+$("fit").onclick = () => setFit(whole() ? "fill" : "whole");
+strip.addEventListener("scroll", () => { if (!$("reader").classList.contains("quiet") && !whole()) bars(true, 2600); }, {passive: true});
+addEventListener("resize", () => { if (!$("reader").hidden && canvas.width > 1) relay(); });
 $("prev").onclick = () => flip(n - 1).catch(fail);
 $("next").onclick = () => flip(n + 1).catch(fail);
 $("back").onclick = () => {
   if (turn) return;
-  stopPick(); $("reader").hidden = true; $("home").hidden = false; list(); makeCovers();
+  stopPick(); cropping = false; $("reader").hidden = true; $("home").hidden = false; list(); makeCovers();
 };
 
 // The page turn. t is how far the top sheet is turned: 0 flat, 1 gone
@@ -579,7 +619,7 @@ function begin(to, low = true) {
   now.getContext("2d").drawImage(canvas, 0, 0, now.width, now.height);
   const ahead = to > n, ctx = sheet.getContext("2d");
   ctx.scale(s, s);
-  turn = {to, ahead, W, H, sheet, ctx, dy: 0, cy: low ? H : 0, t: ahead ? 0 : 1,
+  turn = {to, ahead, W, H, sheet, ctx, dy: 0, cy: low ? H : 0, t: ahead ? 0 : 1, from: view.scrollLeft,
     front: ahead ? now : under, under: ahead ? under : now};
   fold(); view.append(sheet);
   return true;
@@ -642,18 +682,21 @@ async function settle(go) {
     const frame = now => {
       start ??= now;
       const q = Math.min(1, (now - start) / time);
-      T.t = from + (end - from) * (q < .5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2);
+      const ease = q < .5 ? 2 * q * q : 1 - 2 * (1 - q) ** 2;
+      T.t = from + (end - from) * ease;
+      // Slide to where reading starts on the new page as it turns
+      if (go) view.scrollLeft = T.from + ((T.ahead ? 0 : across()) - T.from) * ease;
       fold();
       if (q < 1) requestAnimationFrame(frame); else done();
     };
     requestAnimationFrame(frame);
   });
-  try { if (go) await show(T.to); }
+  try { if (go) await show(T.to, T.ahead ? 0 : 1); }
   finally { T.sheet.remove(); turn = null; }
 }
 async function flip(to) {
   if (turn || to === n || to < 1 || to > doc.numPages) return;
-  if (z > 1 || calm() || (doc.has && !doc.has(to))) return show(to);
+  if (!atBase() || calm() || (doc.has && !doc.has(to))) return show(to);
   await snap(to);
   if (begin(to)) await settle(true);
 }
@@ -674,7 +717,7 @@ async function buildStrip() {
   for (let i = 1; i <= mine.numPages; i++) {
     const b = make("button");
     b.dataset.page = i; b.ariaLabel = "Page " + i;
-    b.style.width = 54 * first.width / first.height + "px";
+    b.style.aspectRatio = first.width / first.height;
     b.onclick = () => flip(i).catch(fail);
     strip.append(b); watcher.observe(b);
   }
@@ -682,8 +725,8 @@ async function buildStrip() {
 async function thumb(from, b) {
   if (from !== doc) return;
   await ready;
-  const c = await draw(await from.getPage(+b.dataset.page), a => 162 / a.height);
-  b.style.width = 54 * c.width / c.height + "px";
+  const c = await draw(await from.getPage(+b.dataset.page), a => 340 / a.height);
+  b.style.aspectRatio = c.width / c.height;
   b.replaceChildren(c);
 }
 function markStrip() {
@@ -699,8 +742,10 @@ function applyZoom(to) {
   z = to;
   canvas.style.width = z * 100 + "%";
   const was = $("reader").classList.contains("zoomed");
-  $("reader").classList.toggle("zoomed", z > 1);
-  if (was && z === 1) markStrip();
+  const now = z > base + .03;
+  $("reader").classList.toggle("zoomed", now);
+  if (now && !was && coarse && !pick) bars(false);
+  if (was && !now) { markStrip(); if (whole()) bars(true); }
 }
 function setZoom(to, x = 0, y = 0) {
   to = clamp(to, 1, MAX);
@@ -712,7 +757,7 @@ function setZoom(to, x = 0, y = 0) {
 }
 
 // Fingers: turn, pinch and double-tap
-let pinch = null, multi = false, gx = 0, gy = 0, gt = 0, tapped = 0;
+let pan = null, taps, pinch = null, multi = false, gx = 0, gy = 0, gt = 0, tapped = 0;
 const spot = (x, y) => {
   const b = view.getBoundingClientRect();
   return [x - b.left, y - b.top];
@@ -722,7 +767,7 @@ const gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].cli
 const opts = {passive: false};
 view.addEventListener("touchstart", e => {
   if (e.touches.length === 1) {
-    multi = false; pinch = null;
+    multi = false; pinch = null; pan = null;
     gx = e.touches[0].clientX; gy = e.touches[0].clientY; gt = Date.now();
   } else if (e.touches.length === 2) {
     if (e.cancelable) e.preventDefault();
@@ -742,9 +787,12 @@ view.addEventListener("touchmove", e => {
     view.scrollTop = pinch.y * k + pinch.p - y;
     return;
   }
-  if (multi || z !== 1 || turn?.settling) return;
+  if (multi || !atBase() || turn?.settling) return;
   const dx = e.touches[0].clientX - gx, dy = e.touches[0].clientY - gy;
+  if (pan) { if (e.cancelable) e.preventDefault(); view.scrollLeft = pan.x - dx; return; }
   if (!turn) {
+    // Move across the page first; at its edge, turn it
+    if (Math.abs(dx) >= 8 && Math.abs(dx) > Math.abs(dy) && (dx < 0 ? view.scrollLeft < across() - 3 : view.scrollLeft > 3)) { pan = {x: view.scrollLeft}; if (e.cancelable) e.preventDefault(); return; }
     if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) || calm()) return;
     const [, y] = spot(gx, gy);
     if (!begin(n + (dx < 0 ? 1 : -1), y - pad() > canvas.clientHeight * .4)) return;
@@ -759,10 +807,16 @@ view.addEventListener("touchend", e => {
   if (multi) {
     if (e.touches.length < 2) pinch = null;
     if (!e.touches.length) multi = false;
-    if (!pinch && z < 1.08) setZoom(1);
+    if (!pinch && !whole() && z < 1 + (base - 1) * .55 && base > 1.05) setFit("whole");
+    else if (!pinch && z < base + .08) { applyZoom(base); layout(); }
     return;
   }
   const t = e.changedTouches[0], dx = t.clientX - gx, dy = t.clientY - gy;
+  if (pan) {
+    const moved = Math.abs(dx) > 28 ? dx < 0 : view.scrollLeft > across() / 2;
+    view.scrollTo({left: moved ? across() : 0, behavior: calm() ? "auto" : "smooth"}); pan = null; tapped = 0;
+    return;
+  }
   if (turn) {
     tapped = 0;
     if (turn.settling) return;
@@ -771,7 +825,7 @@ view.addEventListener("touchend", e => {
     settle(far > .3 || quick).catch(fail);
     return;
   }
-  if (z === 1 && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
+  if (atBase() && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
     tapped = 0;
     flip(n + (dx < 0 ? 1 : -1)).catch(fail);
     return;
@@ -779,18 +833,24 @@ view.addEventListener("touchend", e => {
   if (Math.abs(dx) + Math.abs(dy) > 15) { tapped = 0; return; }
   if (Date.now() - tapped < 320) {
     if (e.cancelable) e.preventDefault();
-    setZoom(z > 1 ? 1 : 2.8, ...spot(t.clientX, t.clientY));
+    clearTimeout(taps);
+    setZoom(atBase() ? 2.8 : base, ...spot(t.clientX, t.clientY));
     tapped = 0;
-  } else tapped = Date.now();
+  } else {
+    tapped = Date.now();
+    // One tap shows or hides the toolbars
+    taps = setTimeout(() => { if (!pick && !(whole() && atBase())) bars($("reader").classList.contains("quiet"), 4000); }, 330);
+  }
 }, opts);
 view.addEventListener("touchcancel", () => {
-  pinch = null; multi = false; tapped = 0;
+  pinch = null; multi = false; tapped = 0; pan = null;
   if (turn) settle(false).catch(fail);
 });
 view.addEventListener("gesturestart", e => e.preventDefault());
 
 // Share: draw a box round an article, then send it as a picture
 let pick, frame, crop, file, kind = "clip", run = 0;
+function endCrop() { if (cropping) { cropping = false; relay(); bars(true, 1800); } }
 function stopPick() {
   if (!pick) return;
   pick.remove(); pick = null; $("hint").hidden = true; $("nav").hidden = false;
@@ -798,13 +858,14 @@ function stopPick() {
 }
 function startPick(keep) {
   if (turn || pick) return;
-  $("nav").hidden = true; $("hint").hidden = false;
+  if (atBase() && !whole()) { cropping = true; relay(); }
+  bars(true); $("coach").hidden = true; $("nav").hidden = true; $("hint").hidden = false;
   $("title").dataset.was = $("title").textContent; $("title").textContent = "Adjust Frame"; $("back").style.visibility = $("where").style.visibility = "hidden";
   const v = view.getBoundingClientRect(), host = $("reader").getBoundingClientRect(), c = canvas.getBoundingClientRect();
   pick = make("div"); pick.id = "pick";
   Object.assign(pick.style, {left: v.left - host.left + "px", top: v.top - host.top + "px", width: v.width + "px", height: v.height + "px"});
   // The frame stays on the part of the page you can see
-  const L = Math.max(0, c.left - v.left), T = Math.max(0, c.top - v.top), Rt = Math.min(v.width, c.right - v.left), B = Math.min(v.height, c.bottom - v.top), MIN = 44;
+  const L = Math.max(0, c.left - v.left), T = Math.max($("top").offsetHeight, c.top - v.top), Rt = Math.min(v.width, c.right - v.left), B = Math.min(v.height - $("hint").offsetHeight, c.bottom - v.top), MIN = 44;
   const box = make("div"); box.id = "box"; for (const k of ["nw", "n", "ne", "e", "se", "s", "sw", "w"]) box.append(make("i", k));
   pick.append(box); $("reader").append(pick);
   const set = r => { frame = r; Object.assign(box.style, {left: r.l + "px", top: r.t + "px", width: r.r - r.l + "px", height: r.b - r.t + "px"}); };
@@ -845,11 +906,12 @@ function startPick(keep) {
   pick.onpointerup = pick.onpointercancel = e => { if (drag && e.pointerId === drag.id) { drag = null; box.className = ""; } };
 }
 $("ask").onclick = () => startPick();
-$("nopick").onclick = stopPick;
+$("nopick").onclick = () => { stopPick(); endCrop(); };
 $("all").onclick = () => pick?.all();
 $("use").onclick = () => take({x: frame.l, y: frame.t, w: frame.r - frame.l, h: frame.b - frame.t}).catch(fail);
-$("again").onclick = () => { $("share").close(); startPick(true); };
-addEventListener("resize", () => stopPick());
+let adjusting = false;
+$("again").onclick = () => { adjusting = true; $("share").close(); startPick(true); };
+addEventListener("resize", () => { if (pick) { stopPick(); endCrop(); } });
 async function take(r) {
   stopPick(); await ready;
   // The box is on screen; find the same area on the page
@@ -909,7 +971,7 @@ $("send").onclick = async () => {
     catch (e) { if (e.name !== "AbortError") $("tip").textContent = "Your phone couldn't open sharing. Touch and hold the picture to save it."; }
   } else { const a = make("a"); a.href = $("shot").src; a.download = file.name; a.click(); $("tip").textContent = "Saved to your downloads."; }
 };
-$("share").addEventListener("close", () => { run++; });
+$("share").addEventListener("close", () => { run++; if (adjusting) adjusting = false; else { endCrop(); bars(true, 1800); } });
 
 list(); makeCovers(); loadMorning();
 navigator.serviceWorker?.register("/sw.js").catch(() => {});
