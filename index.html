@@ -75,6 +75,11 @@ h1{font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
 @keyframes turn{to{transform:rotate(270deg)}}
 #say{padding:12px 16px 0;color:var(--second);font-size:13px;text-align:center}
 #say:empty{display:none}
+#kept{display:flex;align-items:center;justify-content:center;gap:6px;min-height:18px;margin-top:12px;color:var(--second);font-size:13px;font-variant-numeric:tabular-nums}
+#kept svg{width:15px;height:15px;stroke-width:2.6;color:var(--tinttext)}#kept:empty{display:none}#deck{margin-top:14px!important}
+#offer{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--card);font-size:15px;line-height:1.3}
+#offer span{flex:1}#offer small{display:block;color:var(--second);font-size:13px}#offer[hidden]{display:none}
+#offer button{flex:none;height:34px;padding:0 14px;border-radius:17px;background:var(--fill);color:var(--tinttext);font-weight:600;font-size:15px}
 #sign,#none{display:grid;gap:12px;padding:56px 16px 0;text-align:center}
 #sign img,#none img{width:76px;height:76px;margin:auto;border-radius:17px}
 #sign h2,#none h2{font-size:24px;letter-spacing:-.02em}
@@ -162,11 +167,11 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
 #send:disabled{opacity:.45}
 #tip{padding:10px 24px calc(18px + env(safe-area-inset-bottom));color:var(--second);font-size:13px;text-align:center}
 .still *,.still *::before,.still *::after{animation-duration:0s!important;transition:none!important}.still .wait .ring{animation:turn 2s linear infinite!important}
-#motion{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;margin-top:6px;padding:8px 14px 8px 16px;border-radius:14px;background:var(--raised);cursor:pointer}
-#motion small{display:block;color:var(--second);font-size:13px}
-#motion input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:51px;height:31px;margin:0;border-radius:16px;background:var(--fill);transition:background .2s;cursor:pointer}
-#motion input::before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026,0 1px 1px #00000029;transition:transform .22s}
-#motion input:checked{background:light-dark(#34c759,#30d158)}#motion input:checked::before{transform:translateX(20px)}
+#motion,#alert{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;margin-top:6px;padding:8px 14px 8px 16px;border-radius:14px;background:var(--raised);cursor:pointer}
+#motion small,#alert small{display:block;color:var(--second);font-size:13px}
+#motion input,#alert input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:51px;height:31px;margin:0;border-radius:16px;background:var(--fill);transition:background .2s;cursor:pointer}
+#motion input::before,#alert input::before{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026,0 1px 1px #00000029;transition:transform .22s}
+#motion input:checked,#alert input:checked{background:light-dark(#34c759,#30d158)}#motion input:checked::before,#alert input:checked::before{transform:translateX(20px)}
 </style>
 </head>
 <body>
@@ -179,7 +184,8 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
       <input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
       <button class="big">Sign In</button>
     </form>
-    <div id="shelf" hidden><div id="days" class="seg"></div><div id="deck"></div></div>
+    <div id="shelf" hidden><div id="days" class="seg"></div><p id="kept" role="status"></p><div id="deck"></div></div>
+    <div id="offer" hidden><span>Morning Alert<small>Know when papers are ready to save</small></span><button>Turn On</button></div>
     <p id="say" role="status"></p>
   </section>
   <section id="none" hidden><img src="/icon.png" alt=""><h2>No papers yet</h2><p>Add a PDF from your phone or Google Drive.</p><button class="big" id="first">Add a Paper</button></section>
@@ -191,6 +197,7 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
   <label class="pdf big">Choose a PDF<input id="file" type="file" accept="application/pdf"></label>
   <form id="drive"><span id="dl">Google Drive link</span><input id="link" type="url" placeholder="Paste it here" aria-labelledby="dl"><button id="get">Add from Drive</button></form>
   <p id="note" role="status"></p>
+  <label id="alert" hidden><span>Morning Alert<small id="alertsay"></small></span><input id="ring" type="checkbox"></label>
   <label id="motion"><span>Motion Effects<small id="why"></small></span><input id="moves" type="checkbox"></label>
 </div></dialog>
 
@@ -423,6 +430,20 @@ function list() {
   }));
   if (papers.length) deal();
 }
+// Papers the morning alert saved while the app was closed
+const noteHave = () => store("readwrite", s => s.put({id: "have", list: Object.values(mine()).map(m => m.date + m.id)})).catch(() => {});
+async function adopt() {
+  navigator.serviceWorker?.controller?.postMessage("app is open");
+  const shelf = await store("readonly", s => s.get("shelf"));
+  if (shelf && shelf.days[0].date > (papers[0]?.date || "") && localStorage.shelf) { papers = shelf.days; localStorage.shelf = JSON.stringify(papers); }
+  const boxes = await store("readonly", s => s.getAll(IDBKeyRange.bound("inbox:", "inbox:~")));
+  for (const b of boxes) {
+    if (Object.values(mine()).some(m => m.date === b.date && m.id === b.pid)) await store("readwrite", s => { s.delete(leaves(b.key)); return s.delete(b.key); });
+    else await addPaper(b.name + ", " + when(b.date, {day: "numeric", month: "short"}), b.pages, {date: b.date, id: b.pid, size: b.size}, true, b.key);
+    await store("readwrite", s => s.delete(b.id));
+  }
+  await noteHave();
+}
 const leaves = key => IDBKeyRange.bound(key + "/", key + "/~");
 async function dropPaper(key) {
   await store("readwrite", s => { s.delete("cover" + key); s.delete(leaves(key)); return s.delete(key); });
@@ -437,7 +458,7 @@ async function addPaper(name, data, daily, quiet, key = "k" + Date.now()) {
   if (daily) {
     const old = Object.entries(mine()).filter(([, m]) => m.date === daily.date && m.id === daily.id).map(([k]) => k);
     if (old.length && localStorage["page" + old[0]]) localStorage["page" + key] ??= localStorage["page" + old[0]];
-    localStorage.morning = JSON.stringify({...mine(), [key]: daily});
+    localStorage.morning = JSON.stringify({...mine(), [key]: daily}); noteHave();
     for (const k of old) await dropPaper(k);
   } else $("add").close();
   list();
@@ -511,6 +532,7 @@ function look(d, p) {
   return {tag, key, now: getting.get(tag), ready: !!key || p.size > 0, total: localStorage["pages" + key], page: +localStorage["page" + key] || 1};
 }
 async function loadMorning() {
+  await adopt().catch(e => console.warn(e));
   try {
     const r = await fetch("/api/papers");
     if (r.status === 401) { papers = []; localStorage.removeItem("shelf"); $("sign").hidden = $("morning").hidden = false; $("shelf").hidden = true; list(); return; }
@@ -518,7 +540,7 @@ async function loadMorning() {
     papers = (await r.json()).days; localStorage.shelf = JSON.stringify(papers);
     const keep = papers.map(d => d.date);
     for (const [key, p] of Object.entries(mine())) if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
-    list(); settled().then(fill);
+    list(); alertState(); settled().then(fill);
   } catch (e) { if (!papers.length) $("morning").hidden = true; list(); }
 }
 function deal() {
@@ -568,7 +590,16 @@ function story(d, p) {
   return box;
 }
 // Words and progress change in place, so taps and scrolling aren't interrupted
+// How much of the latest day is on the phone
+function tally() {
+  const d = papers[0], out = d?.papers.filter(p => p.size) || [], left = out.filter(p => !look(d, p).key).length;
+  if (d) {
+    const text = !out.length ? "" : left ? (filling ? "Saving for offline: " + (out.length - left) + " of " + out.length + ". Keep the app open" : out.length - left + " of " + out.length + " saved for offline") : (out.length > 1 ? "All " + out.length + " papers" : "1 paper") + (d.date === today() ? "" : " from " + when(d.date, {weekday: "long"})) + " saved for offline";
+    if ($("kept").dataset.text !== text) { $("kept").dataset.text = text; $("kept").innerHTML = text && !left ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.500"/></svg>' : ""; $("kept").append(text); }
+  }
+}
 function about() {
+  tally();
   const d = papers[day]; if (!d) return;
   for (const p of d.papers) {
     const box = $("shelf").querySelector('[data-tag="' + d.date + p.id + '"]'); if (!box) continue;
@@ -594,7 +625,8 @@ function go(d, p) {
 // Bring today's papers in without being asked, one at a time
 async function fill() {
   if (filling || navigator.connection?.saveData) return;
-  filling = true;
+  filling = true; let awake;
+  try { awake = await navigator.wakeLock?.request("screen"); } catch {} // keeps the screen on until they're saved
   const d = papers[0];
   for (const p of d ? d.papers : []) {
     const s = look(d, p); if (s.now) continue;
@@ -604,7 +636,7 @@ async function fill() {
       await bring(d.date, p, s.tag, true);
     }
   }
-  filling = false;
+  filling = false; awake?.release().catch(() => {}); about();
 }
 const coming = new Map(), why = new Map();
 let rush = "";
@@ -1181,8 +1213,35 @@ $("share").addEventListener("close", () => { run++; bars(true, 1800); });
 
 motionSwitch(); list(); setTimeout(makeCovers, 1500); loadMorning();
 // Pages left behind by a download that was cut short
-setTimeout(() => store("readonly", s => s.getAllKeys()).then(all => { const have = names(), busy = [...coming.values()].map(c => c.key), lost = all.filter(k => k.includes("/") && !have[k.split("/")[0]] && !busy.includes(k.split("/")[0])); if (lost.length) return store("readwrite", s => { for (const k of lost) s.delete(k); return s.count(); }); }).catch(() => {}), 6000);
+setTimeout(() => store("readonly", s => s.getAllKeys()).then(all => { const fresh = "n" + today().replaceAll("-", ""), have = names(), busy = [...coming.values()].map(c => c.key), lost = all.filter(k => k.includes("/") && !k.startsWith(fresh) && !have[k.split("/")[0]] && !busy.includes(k.split("/")[0])); if (lost.length) return store("readwrite", s => { for (const k of lost) s.delete(k); return s.count(); }); }).catch(() => {}), 6000);
 navigator.serviceWorker?.register("/sw.js").catch(() => {});
+navigator.storage?.persist?.().catch(() => {}); // ask the phone never to clear saved papers by itself
+
+// Morning alert
+const canRing = "PushManager" in window && "Notification" in window && "serviceWorker" in navigator;
+async function alertState() {
+  if (!canRing || !papers.length) { $("alert").hidden = $("offer").hidden = true; return; }
+  const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(), on = !!sub && Notification.permission === "granted";
+  $("alert").hidden = false; $("ring").checked = on; $("offer").hidden = on || !!localStorage.offered;
+  $("alertsay").textContent = on ? "Papers start saving when it arrives" : Notification.permission === "denied" ? "Allow it in iPhone Settings > Notifications > Paper-waffle" : "Know when the day's papers are ready";
+}
+async function setAlert(on) {
+  const post = b => fetch("/api/push", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(b)}).then(r => { if (!r.ok) throw Error(r.status); });
+  localStorage.offered = 1;
+  try {
+    const asked = on && Notification.requestPermission(), push = (await navigator.serviceWorker.ready).pushManager; let sub = await push.getSubscription();
+    if (on) {
+      if (await asked === "granted") {
+        const {key} = await fetch("/api/push").then(r => r.json()), raw = atob(key.replace(/-/g, "+").replace(/_/g, "/"));
+        sub ||= await push.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, c => c.charCodeAt(0))});
+        await post({on: sub}); await post({test: true});
+      }
+    } else if (sub) { await post({off: sub.endpoint}); await sub.unsubscribe(); }
+  } catch (e) { console.warn(e); $("note").textContent = $("say").textContent = "The morning alert couldn't be changed. Check your internet and try again."; }
+  alertState();
+}
+$("ring").onchange = e => setAlert(e.target.checked);
+$("offer").lastElementChild.onclick = () => setAlert(true);
 </script>
 </body>
 </html>

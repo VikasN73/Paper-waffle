@@ -42,3 +42,11 @@ test('peek reads only the first pages', async () => {
   const parts = (async function* () { for (let i = 0; i < b.length; i += 7) { sent = i; yield b.subarray(i, i + 7); } })();
   assert.deepEqual((await peek(parts, 2)).map(String), ['page1', 'page2']); assert.ok(sent < b.length - 14);
 });
+test('alerts: one from 7:00, one when complete, latecomers after 9:00', async () => {
+  const { due, fine } = await import('../lib/push.js'), [a, b, c] = ['a', 'b', 'c'], all = [a, b, c];
+  assert.equal(due(all, [a], [], '06:40'), null); assert.deepEqual(due(all, [a], [], '07:05'), [a]);
+  assert.equal(due(all, [a, b], [a], '08:00'), null); assert.deepEqual(due(all, all, [a], '08:10'), [b, c]);
+  assert.equal(due(all, all, all, '08:20'), null); assert.deepEqual(due(all, [a, b], [a], '09:10'), [b]); assert.deepEqual(due(all, all, [], '06:10'), all);
+  const k = { p256dh: 'x', auth: 'y' };
+  assert.ok(fine({ endpoint: 'https://web.push.apple.com/abc', keys: k })); assert.ok(!fine({ endpoint: 'https://push.apple.com.evil.com/', keys: k })); assert.ok(!fine({ endpoint: 'http://localhost/', keys: k }));
+});
