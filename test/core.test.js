@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { indiaDate, keptDates } from '../lib/papers.js';
+import { indiaDate, keptDates, papersOn, PAPERS } from '../lib/papers.js';
 process.env.APP_PASSWORD = 'correct horse battery'; process.env.CRON_SECRET = 'x'.repeat(32);
 const { signedIn, sessionCookie, isCron, goodPassword } = await import('../lib/auth.js');
 const req = h => new Request('http://x/', { headers: h });
@@ -24,4 +24,10 @@ test('pack: count, sizes and bytes are where the app reads them', () => {
   assert.equal(b.toString('latin1', 0, 4), 'PWF1'); assert.equal(b.readUInt16LE(4), 2);
   assert.deepEqual([b.readUInt16LE(6), b.readUInt16LE(8), b.readUInt16LE(10), b.readUInt32LE(12), b.toString('latin1', 16, 19)], [0, 2400, 3746, 3, 'abc']);
   assert.equal(b.length, 6 + 13 + 12);
+});
+test('Business Standard has no Sunday edition, and every paper is checked each morning', async () => {
+  assert.ok(!papersOn('2026-12-27').some(p => p.id === 'bs')); assert.ok(papersOn('2026-12-28').some(p => p.id === 'bs'));
+  const { crons } = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../vercel.json', import.meta.url)));
+  for (const p of PAPERS) assert.ok(crons.some(c => c.path === '/api/cron/' + p.id), p.id);
+  assert.ok(crons.every(c => PAPERS.some(p => c.path.endsWith('/' + p.id))));
 });

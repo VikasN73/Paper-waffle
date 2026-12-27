@@ -65,6 +65,42 @@
     {
       "path": "/api/cron/toi",
       "schedule": "40 4 * * *"
+    },
+    {
+      "path": "/api/cron/bhaskar",
+      "schedule": "50 0 * * *"
+    },
+    {
+      "path": "/api/cron/bhaskar",
+      "schedule": "50 1 * * *"
+    },
+    {
+      "path": "/api/cron/bhaskar",
+      "schedule": "50 3 * * *"
+    },
+    {
+      "path": "/api/cron/ht",
+      "schedule": "55 0 * * *"
+    },
+    {
+      "path": "/api/cron/ht",
+      "schedule": "55 1 * * *"
+    },
+    {
+      "path": "/api/cron/ht",
+      "schedule": "55 3 * * *"
+    },
+    {
+      "path": "/api/cron/bs",
+      "schedule": "5 1 * * 1-6"
+    },
+    {
+      "path": "/api/cron/bs",
+      "schedule": "5 2 * * 1-6"
+    },
+    {
+      "path": "/api/cron/bs",
+      "schedule": "5 4 * * 1-6"
     }
   ]
 }

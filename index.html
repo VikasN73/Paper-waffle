@@ -37,8 +37,8 @@ h1,h2,p{margin:0}
 #date{color:var(--second);font-size:15px}
 h1{font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
 #plus{display:grid;place-items:center;width:44px;height:44px;border-radius:22px;background:var(--card);color:var(--tinttext);box-shadow:0 1px 6px #0000000f}
-#deck{display:grid;gap:12px;margin-top:14px}
-.story{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;width:100%;padding:12px;border-radius:20px;background:var(--card)}
+#deck{display:grid;gap:10px;margin-top:14px}
+.story{display:grid;grid-template-columns:80px minmax(0,1fr);gap:14px;width:100%;padding:10px;border-radius:20px;background:var(--card)}
 .story:active{opacity:.7}
 .pic{display:block;width:100%;aspect-ratio:3/4.55;border-radius:6px;background:var(--fill) center top/cover no-repeat;box-shadow:0 0 0 .5px var(--sep),0 4px 10px #0000001a}
 .pic.none{box-shadow:none;display:grid;place-items:center;color:var(--second)}
@@ -243,7 +243,7 @@ function live() {
       if (fill < to.length) return;
       fill = 0; const v = new DataView(to.buffer);
       if (body) {
-        pages[now.i] = {w: now.w, h: now.h, blob: new Blob([body], {type: "image/jpeg"})}; body = null; L.got++;
+        pages[now.i] = {w: now.w, h: now.h, blob: new Blob([body], {type: body[0] === 82 ? "image/webp" : "image/jpeg"})}; body = null; L.got++;
         slot(now.i).ok(); subs.forEach(f => f());
       } else if (!L.numPages) {
         if (v.getUint32(0) !== 0x50574631) throw Error("format");
@@ -450,9 +450,9 @@ function deal() {
   if (!shown) { if (!calm()) $("deck").style.opacity = 0; return; }
   if (dealtDay !== day) { introDir = dealtDay === null ? 0 : Math.sign(day - dealtDay); dealtDay = day; introAt = performance.now(); }
   const gone = performance.now() - introAt;
-  if (gone < 1100 && !$("home").hidden) [...$("deck").children].forEach((c, i) => {
+  if (gone < 1300 && !$("home").hidden) [...$("deck").children].forEach((c, i) => {
     const a = introDir ? move(c, [{opacity: 0, transform: `translateX(${introDir * 120}px)`}, {opacity: 1, transform: "none"}], 420, {delay: i * 60})
-      : move(c, [{opacity: 0, transform: `translateY(-90px) rotate(${i % 2 ? 5 : -5}deg) scale(1.12)`}, {opacity: 1, offset: .45}, {opacity: 1, transform: "none"}], 640, {delay: i * 130, easing: BOUNCE});
+      : move(c, [{opacity: 0, transform: `translateY(-90px) rotate(${i % 2 ? 5 : -5}deg) scale(1.12)`}, {opacity: 1, offset: .45}, {opacity: 1, transform: "none"}], 640, {delay: i * 100, easing: BOUNCE});
     if (a) a.currentTime = gone; // carries on smoothly if the list is redrawn midway
   });
 }
