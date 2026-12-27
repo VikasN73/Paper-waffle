@@ -106,12 +106,12 @@ dialog[open]{animation:rise .32s cubic-bezier(.2,.85,.25,1)}
 #note{padding:0 16px;color:var(--second);font-size:13px}#note:empty{display:none}
 
 /* Reader */
-#reader{position:fixed;inset:0;overflow:hidden;background:light-dark(#e5e5ea,#000);animation:open .26s cubic-bezier(.2,.85,.25,1)}
+#reader{position:fixed;inset:0;overflow:hidden;background:light-dark(var(--paper,#fff),#000);transition:background .3s;animation:open .26s cubic-bezier(.2,.85,.25,1)}
 @keyframes open{from{opacity:0}}
 .ghost{position:fixed;z-index:20;left:0;top:0;transform-origin:0 0;background:#fff center top/100% 100% no-repeat;box-shadow:0 18px 50px #00000059;pointer-events:none;will-change:transform}
 #flash{position:absolute;inset:0;z-index:7;background:#fff;pointer-events:none}
 #share{overflow:visible}
-#top,nav,#hint{position:absolute;inset:0 0 auto;z-index:5;transition:transform .28s cubic-bezier(.3,.7,.2,1);background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+#top,nav,#hint{position:absolute;inset:0 0 auto;z-index:5;transition:transform .34s cubic-bezier(.3,.7,.2,1),opacity .26s;background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
 #top{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;padding:env(safe-area-inset-top) 8px 0;min-height:calc(44px + env(safe-area-inset-top));border-bottom:.5px solid var(--sep)}
 #back{display:flex;align-items:center;height:44px;color:var(--tinttext)}
 #back svg{width:26px;height:26px;margin-right:-1px;stroke-width:2.3}
@@ -124,7 +124,9 @@ dialog[open]{animation:rise .32s cubic-bezier(.2,.85,.25,1)}
 #page{display:block;width:100%}
 .turn{position:absolute;left:0;z-index:2;pointer-events:none}
 nav,#hint{inset:auto 0 0}
-.quiet #top{transform:translateY(-101%)}.quiet nav{transform:translateY(101%)}
+.quiet #top{transform:translateY(-101%)}.quiet nav{transform:translateY(101%)}.quiet #top,.quiet nav{opacity:0;pointer-events:none}
+#folio{position:absolute;inset:auto 0 max(10px,calc(env(safe-area-inset-bottom) - 6px));z-index:1;color:light-dark(#0009,#fff9);font-size:12px;text-align:center;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s;pointer-events:none}
+.quiet:not(.zoomed) #folio{opacity:1}
 nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:center;padding:8px 10px max(8px,calc(env(safe-area-inset-bottom) - 8px)) 0;border-top:.5px solid var(--sep)}
 #strip{display:flex;gap:8px;overflow-x:auto;padding:3px 14px;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
@@ -195,6 +197,7 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
 <div id="reader" hidden>
   <div id="top"><button id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Papers</button><div id="title"></div><div id="where"></div></div>
   <div id="view"><canvas id="page"></canvas></div>
+  <div id="folio"></div>
   <nav id="nav">
     <div><div id="strip"></div>
       <div id="pages"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="num"></span><button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
@@ -293,7 +296,7 @@ function bounds(im, w, h, sheet) {
   // Never take more than a tenth from any side, and always leave a sliver of margin
   const scan = (size, test) => { const most = Math.floor(size * .1); let k = 0; while (k < most && !test(k)) k++; return Math.max(0, k / size - .011); };
   const l = scan(W, col), r = scan(W, k => col(W - 1 - k)), t = scan(H, row), b = scan(H, k => row(H - 1 - k));
-  return {x: Math.round(l * w), y: Math.round(t * h), w: Math.round((1 - l - r) * w), h: Math.round((1 - t - b) * h)};
+  return {paper: "rgb(" + corner + ")", x: Math.round(l * w), y: Math.round(t * h), w: Math.round((1 - l - r) * w), h: Math.round((1 - t - b) * h)};
 }
 // Opening and scaling page pictures is the heavy part, so it happens on a separate thread and never
 // holds up scrolling or motion. The last few pages stay open there. Older browsers do it here instead.
@@ -343,7 +346,7 @@ async function paint(pic, how) {
 async function picture(pic) {
   if (!pic.cut) await (pic.finding ??= paint(pic, {}));
   const m = pic.cut;
-  return {getViewport: ({scale}) => ({width: m.w * scale, height: m.h * scale, scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: paint(pic, {scale: v.scale}).then(im => {
+  return {paper: m.paper, getViewport: ({scale}) => ({width: m.w * scale, height: m.h * scale, scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: paint(pic, {scale: v.scale}).then(im => {
     g.drawImage(im, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
   })})};
 }
@@ -579,7 +582,7 @@ function about() {
     ring.style.display = s.now ? "" : "none"; get.hidden = !!s.now;
     ring.style.setProperty("--p", m ? m[1] / m[2] * 100 : 0);
     get.textContent = s.ready ? "Read" : "Get";
-    box.querySelector(".state").textContent = s.now ? (want === s.tag ? "Opening" : m ? s.now : "") : !s.ready ? "" : s.page > 1 ? "Page " + s.page + " of " + s.total : s.total ? s.total + " pages" : "";
+    box.querySelector(".state").textContent = s.now ? (want === s.tag ? "Opening" : m ? s.now : "") : !s.ready ? ({"not out yet": "Not out yet", "old copy": "Yesterday's copy so far", failed: "Didn't load", blocked: "InduPaper refused"}[why.get(s.tag)] || "") : s.page > 1 ? "Page " + s.page + " of " + s.total : s.total ? s.total + " pages" : "";
   }
 }
 function go(d, p) {
@@ -603,11 +606,11 @@ async function fill() {
   }
   filling = false;
 }
-const coming = new Map();
+const coming = new Map(), why = new Map();
 let rush = "";
 async function bring(date, p, tag, quiet) {
   const l = live(), key = "k" + Date.now(), asked = () => want === tag;
-  l.name = p.name; coming.set(tag, {l, key}); getting.set(tag, "asking"); about(); if (!quiet) $("say").textContent = "";
+  why.delete(tag); l.name = p.name; coming.set(tag, {l, key}); getting.set(tag, "asking"); about(); if (!quiet) $("say").textContent = "";
   l.change(() => { getting.set(tag, l.got + " of " + l.numPages); about(); });
   l.first().then(() => { if (asked() && !$("home").hidden) { want = ""; return openPaper(key, l); } }).catch(() => {});
   let word = "failed"; const saving = [];
@@ -615,29 +618,37 @@ async function bring(date, p, tag, quiet) {
   try {
     const r = p.size ? await fetch("/api/paper?date=" + date + "&id=" + p.id)
       : await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date})});
-    if ((r.headers.get("content-type") || "").includes("json")) {
-      word = (await r.json()).result?.[p.id] || word;
-      if (word === "already saved") { await refresh(); const now = papers.find(d => d.date === date)?.papers.find(x => x.id === p.id); getting.delete(tag); if (now?.size && !p.size) return bring(date, now, tag, quiet); }
-    } else if (r.ok) {
-      const first = [], stream = r.body.getReader(); let pack, data, size = 0;
+    if (r.ok) {
+      const first = [], stream = r.body.getReader(); let pack, note, data, size = 0;
       for (;;) {
         // The paper you tapped goes first; the others wait
         for (let i = 0; i < 250 && rush && rush !== tag && coming.has(rush); i++) await new Promise(r => setTimeout(r, 160));
-        const {done, value} = await stream.read(); if (done) break;
+        let {done, value} = await stream.read(); if (done) break;
+        if (pack === undefined) {
+          // Zeros mean "still looking". "P" starts a paper, "{" is a message, anything else is an older PDF
+          let i = 0; while (i < value.length && !value[i]) i++;
+          value = value.subarray(i); if (!value.length) continue;
+          pack = value[0] === 80; note = value[0] === 123;
+        }
         size += value.length;
-        if (pack === undefined) { pack = value[0] === 80; } // "P" of PWF1. Papers saved before today are PDFs
         if (pack) l.push(value); else first.push(value);
+      }
+      if (note) {
+        word = JSON.parse(await new Blob(first).text()).result?.[p.id] || word;
+        if (word === "already saved") { await refresh(); const now = papers.find(d => d.date === date)?.papers.find(x => x.id === p.id); getting.delete(tag); if (now?.size && !p.size) return bring(date, now, tag, quiet); }
+        throw word;
       }
       if (pack ? !l.done() : size !== p.size) throw Error("short");
       if (pack) await Promise.all(saving); else data = await new Blob(first).arrayBuffer();
       getting.delete(tag); word = "ok";
       await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), pack ? l.numPages : data, {date, id: p.id, size}, pack || !asked() || $("home").hidden, key);
     }
-  } catch (e) { console.warn(e); }
+  } catch (e) { if (e !== word) console.warn(e); }
   if (word !== "ok") {
+    why.set(tag, word);
     l.fail(); if (!mine()[key]) store("readwrite", s => s.delete(leaves(key))).catch(() => {});
     if (!mine()[key]) for (const k of ["page", "pages"]) localStorage.removeItem(k + key);
-    if (asked() || !quiet) $("say").textContent = {"not out yet": p.name + " isn't out yet.", blocked: "InduPaper is refusing requests from this app."}[word] || p.name + " didn't load. Tap Get to try again.";
+    if (asked() || !quiet) $("say").textContent = {"not out yet": p.name + " isn't out yet.", "old copy": "InduPaper is still sending yesterday's " + p.name + ". Try again in a little while.", blocked: "InduPaper is refusing requests from this app."}[word] || p.name + " didn't load. Tap Get to try again.";
   }
   if (asked()) want = "";
   if (rush === tag) rush = "";
@@ -708,6 +719,7 @@ async function openPaper(key, stream) {
     doc = next; snaps.clear(); pending.clear(); if (old && old !== next) old.destroy();
     localStorage["pages" + key] = doc.numPages;
     await show(+localStorage["page" + key] || 1);
+    if (me === opening) bars(true, 2200);
     if (me === opening) buildStrip().then(() => markStrip(true)).catch(() => {});
   } catch (e) { if (me === opening) { $("reader").hidden = true; $("home").hidden = false; } throw e; }
   finally {
@@ -724,7 +736,7 @@ async function show(p) {
   if (p < 1 || p > doc.numPages) return;
   const me = ++turnNo;
   n = p; localStorage["page" + id] = n;
-  $("num").textContent = $("where").textContent = n + " of " + doc.numPages;
+  $("num").textContent = $("where").textContent = $("folio").textContent = n + " of " + doc.numPages;
   markStrip();
   if (task) task.cancel();
   if (doc.has && !doc.has(p)) { $("view").classList.add("wait"); $("where").textContent = "Loading page " + n; }
@@ -733,7 +745,8 @@ async function show(p) {
   if (me !== turnNo) return;
   $("where").textContent = n + " of " + doc.numPages;
   // Morning papers: one canvas dot for every dot in the original page
-  const full = doc.exact ? (await doc.getPage(p)).getViewport({scale: 1}).width : 3000;
+  const pg = doc.exact && await doc.getPage(p), full = pg ? pg.getViewport({scale: 1}).width : 3000;
+  if (me === turnNo) { $("reader").style.setProperty("--paper", pg?.paper || "#fff"); if ($("home").hidden) document.querySelector("meta[name=theme-color]").content = matchMedia("(prefers-color-scheme:dark)").matches ? "#000" : pg?.paper || "#fff"; }
   if (me !== turnNo) return;
   const k = Math.max(1, Math.min(full / quick.width, Math.sqrt((doc.exact ? 16e6 : 12e6) / (quick.width * quick.height))));
   canvas.width = Math.round(quick.width * k); canvas.height = Math.round(quick.height * k);
@@ -757,6 +770,8 @@ async function sharpen(p, me) {
   }
 }
 // The whole page fits the width of the screen. The space left below goes to large page previews.
+strip.addEventListener("touchstart", () => clearTimeout(hush), {passive: true});
+strip.addEventListener("touchend", () => bars(true, 4000), {passive: true});
 const base = 1, atBase = () => z < 1.03;
 let hush;
 const coarse = matchMedia("(pointer: coarse)").matches;
@@ -767,12 +782,12 @@ function layout() {
   const free = H - pad() - bar - page - foot - 15, thumb = clamp(free, 48, 62);
   set("--lift", bar + Math.max(0, free - thumb) / 2 + "px"); set("--th", Math.round(thumb) + "px");
 }
-// Toolbars stay while the whole page is showing. Zoomed in, they get out of the way until you tap
+// Only the page shows while you read. Tap it to bring the toolbars back, and tap again or turn the page to hide them
 function bars(on, forMs) {
   clearTimeout(hush); $("reader").classList.toggle("quiet", !on);
-  if (on && forMs && coarse) hush = setTimeout(() => { if (!pick && !atBase()) bars(false); }, forMs);
+  if (on && forMs && coarse) hush = setTimeout(() => { if (!pick) bars(false); }, forMs);
 }
-function relay() { layout(); applyZoom(1); view.scrollTo(0, 0); markStrip(); bars(true); }
+function relay() { layout(); applyZoom(1); view.scrollTo(0, 0); markStrip(); }
 addEventListener("resize", () => { if (!$("reader").hidden && canvas.width > 1) relay(); });
 $("prev").onclick = () => flip(n - 1).catch(fail);
 $("next").onclick = () => flip(n + 1).catch(fail);
@@ -903,7 +918,7 @@ async function buildStrip() {
     const b = make("button");
     b.dataset.page = i; b.ariaLabel = "Page " + i;
     b.style.aspectRatio = first.width / first.height;
-    b.onclick = () => flip(i).catch(fail);
+    b.onclick = () => { bars(true, 3000); flip(i).catch(fail); };
     strip.append(b); watcher.observe(b);
   }
 }
@@ -934,7 +949,7 @@ function applyZoom(to) {
   const now = z > base + .03;
   $("reader").classList.toggle("zoomed", now);
   if (now && !was && coarse && !pick) bars(false);
-  if (was && !now) { markStrip(); bars(true); }
+  if (was && !now) markStrip();
 }
 function setZoom(to, x = 0, y = 0) {
   to = clamp(to, 1, MAX);
@@ -982,6 +997,7 @@ view.addEventListener("touchmove", e => {
     if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) || calm()) return;
     const [, y] = spot(gx, gy);
     if (!begin(n + (dx < 0 ? 1 : -1), y - pad() > canvas.clientHeight * .4)) return;
+    bars(false);
   }
   if (e.cancelable) e.preventDefault();
   const part = clamp((turn.ahead ? -dx : dx) * 1.15 / turn.W, 0, 1);
@@ -1007,7 +1023,7 @@ view.addEventListener("touchend", e => {
   }
   if (atBase() && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
     tapped = 0;
-    flip(n + (dx < 0 ? 1 : -1)).catch(fail);
+    bars(false); flip(n + (dx < 0 ? 1 : -1)).catch(fail);
     return;
   }
   if (Math.abs(dx) + Math.abs(dy) > 15) { tapped = 0; return; }
@@ -1019,7 +1035,7 @@ view.addEventListener("touchend", e => {
   } else {
     tapped = Date.now();
     // One tap shows or hides the toolbars
-    taps = setTimeout(() => { if (!pick && !atBase()) bars($("reader").classList.contains("quiet"), 4000); }, 330);
+    taps = setTimeout(() => { if (!pick && !$("reader").hidden) bars($("reader").classList.contains("quiet")); }, 330);
   }
 }, opts);
 view.addEventListener("touchcancel", () => {
@@ -1033,7 +1049,7 @@ let pick, frame, crop, file, kind = "clip", run = 0;
 function stopPick() {
   if (!pick) return;
   pick.remove(); pick = null; $("hint").hidden = true; $("nav").hidden = false;
-  $("title").textContent = $("title").dataset.was; $("back").style.visibility = $("where").style.visibility = "";
+  $("title").textContent = $("title").dataset.was; $("back").style.visibility = $("where").style.visibility = ""; bars(true, 2500);
 }
 function startPick(keep) {
   if (turn || pick) return;
