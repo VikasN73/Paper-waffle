@@ -533,6 +533,7 @@ function look(d, p) {
   const tag = d.date + p.id, key = Object.keys(mine()).find(k => mine()[k].date + mine()[k].id === tag);
   return {tag, key, now: getting.get(tag), ready: !!key || p.size > 0, total: localStorage["pages" + key], page: +localStorage["page" + key] || 1};
 }
+let looked = 0;
 async function loadMorning() {
   await adopt().catch(e => console.warn(e));
   try {
@@ -542,7 +543,7 @@ async function loadMorning() {
     papers = (await r.json()).days; localStorage.shelf = JSON.stringify(papers);
     const keep = papers.map(d => d.date);
     for (const [key, p] of Object.entries(mine())) if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
-    list(); alertState(); settled().then(fill);
+    looked = Date.now(); list(); alertState(); settled().then(fill);
   } catch (e) { if (!papers.length) $("morning").hidden = true; list(); }
 }
 function deal() {
@@ -648,16 +649,18 @@ async function bring(date, p, tag, quiet) {
   l.change(() => { getting.set(tag, l.got + " of " + l.numPages); about(); });
   l.first().then(() => { if (asked() && !$("home").hidden) { want = ""; return openPaper(key, l); } }).catch(() => {});
   let word = "failed"; const saving = [];
+  // A download that goes silent for a minute is dropped, so it can be tried again
+  const stop = new AbortController(); let quietFor; const alive = () => { clearTimeout(quietFor); quietFor = setTimeout(() => stop.abort(), 60000); }; alive();
   l.keep = (i, pg) => { const w = store("readwrite", s => s.put({id: key + "/" + i, ...pg})); w.catch(() => {}); saving.push(w); };
   try {
-    const r = p.size ? await fetch("/api/paper?date=" + date + "&id=" + p.id)
-      : await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date})});
+    const r = p.size ? await fetch("/api/paper?date=" + date + "&id=" + p.id, {signal: stop.signal})
+      : await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date}), signal: stop.signal});
     if (r.ok) {
       const first = [], stream = r.body.getReader(); let pack, note, data, size = 0;
       for (;;) {
         // The paper you tapped goes first; the others wait
-        for (let i = 0; i < 250 && rush && rush !== tag && coming.has(rush); i++) await new Promise(r => setTimeout(r, 160));
-        let {done, value} = await stream.read(); if (done) break;
+        for (let i = 0; i < 250 && rush && rush !== tag && coming.has(rush); i++) { alive(); await new Promise(r => setTimeout(r, 160)); }
+        let {done, value} = await stream.read(); alive(); if (done) break;
         if (pack === undefined) {
           // Zeros mean "still looking". "P" starts a paper, "{" is a message, anything else is an older PDF
           let i = 0; while (i < value.length && !value[i]) i++;
@@ -678,6 +681,7 @@ async function bring(date, p, tag, quiet) {
       await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), pack ? l.numPages : data, {date, id: p.id, size}, pack || !asked() || $("home").hidden, key);
     }
   } catch (e) { if (e !== word) console.warn(e); }
+  clearTimeout(quietFor);
   if (word !== "ok") {
     why.set(tag, word);
     l.fail(); if (!mine()[key]) store("readwrite", s => s.delete(leaves(key))).catch(() => {});
@@ -702,7 +706,8 @@ $("sign").onsubmit = async e => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { leftAt = Date.now(); return; }
   if (papers.length && !$("home").hidden && Date.now() - leftAt > 6e5) setTimeout(replay, 150);
-  if (!getting.size) loadMorning();
+  // Coming back within ten minutes only finishes what's missing, without asking the server for the list again
+  if (!getting.size) { if (Date.now() - looked < 6e5 && papers[0]?.date === today()) adopt().catch(() => {}).then(fill); else loadMorning(); }
 });
 
 // Draw a PDF page on a new canvas
