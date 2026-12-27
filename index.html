@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000" media="(prefers-color-scheme:dark)">
 <title>Paper-waffle</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon-180.png">
 <script src="/vendor/pdf.min.js"></script>
 <style>
 /* Follows Apple's iOS conventions: system font and colours, large title, grouped cards, sheets */
@@ -25,10 +25,11 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 h1,h2,p{margin:0}
 .big{display:block;width:100%;height:50px;border-radius:14px;background:light-dark(#0071eb,#0a78ee);color:#fff;font-weight:600;text-align:center}
 .link{min-height:44px;color:var(--tinttext)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:9px;background:var(--fill)}
+.seg{--n:3;--i:0;position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:2px;border-radius:9px;background:var(--fill)}
+.seg::before{content:"";position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px)/var(--n));border-radius:7px;background:var(--thumb);box-shadow:0 3px 8px #0000001f,0 1px 1px #0000000a;transform:translateX(calc(100%*var(--i)));transition:transform .32s cubic-bezier(.3,.8,.25,1)}
 .seg button{position:relative;height:32px;border-radius:7px;font-size:14px;font-weight:500;text-align:center}
 .seg button::after{content:"";position:absolute;inset:-8px 0}
-.seg [aria-pressed=true]{background:var(--thumb);box-shadow:0 3px 8px #0000001f,0 1px 1px #0000000a;font-weight:600}
+.seg [aria-pressed=true]{font-weight:600}
 
 /* Home */
 #home{max-width:600px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(34px + env(safe-area-inset-bottom))}
@@ -87,7 +88,10 @@ dialog[open]{animation:rise .32s cubic-bezier(.2,.85,.25,1)}
 
 /* Reader */
 #reader{position:fixed;inset:0;overflow:hidden;background:light-dark(#e5e5ea,#000);animation:open .26s cubic-bezier(.2,.85,.25,1)}
-@keyframes open{from{opacity:0;transform:scale(.95)}}
+@keyframes open{from{opacity:0}}
+.ghost{position:fixed;z-index:20;left:0;top:0;transform-origin:0 0;background:#fff center top/100% 100% no-repeat;box-shadow:0 18px 50px #00000059;pointer-events:none;will-change:transform}
+#flash{position:absolute;inset:0;z-index:7;background:#fff;pointer-events:none}
+#share{overflow:visible}
 #top,nav,#hint{position:absolute;inset:0 0 auto;z-index:5;transition:transform .28s cubic-bezier(.3,.7,.2,1);background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
 #top{display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;padding:env(safe-area-inset-top) 8px 0;min-height:calc(44px + env(safe-area-inset-top));border-bottom:.5px solid var(--sep)}
 #back{display:flex;align-items:center;height:44px;color:var(--tinttext)}
@@ -270,12 +274,30 @@ async function store(mode, fn) {
   const t = (await db).transaction("p", mode), r = fn(t.objectStore("p"));
   return new Promise((ok, no) => { t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error); });
 }
+// Motion. Every move shows where something came from or went, is short, and is skipped when the
+// phone is set to Reduce Motion.
+const SPRING = "cubic-bezier(.22,.9,.28,1)";
+const move = (el, frames, ms, more) => calm() || !el?.animate ? null : el.animate(frames, {duration: ms, easing: SPRING, fill: "backwards", ...more});
+const over = a => a ? a.finished.catch(() => {}) : Promise.resolve();
+const cardOf = key => { const m = mine()[key], t = m ? m.date + m.id : [...coming].find(([, c]) => c.key === key)?.[0]; return document.querySelector(t ? '[data-tag="' + t + '"] .pic' : '[data-key="' + key + '"] .pic'); };
+const inView = r => r && r.width > 0 && r.bottom > 20 && r.top < innerHeight - 20;
+function ghost(from, to, paint, ms) {
+  const g = paint.tagName === "CANVAS" ? paint : make("div"); g.classList.add("ghost");
+  if (g !== paint) g.style.backgroundImage = paint.style.backgroundImage;
+  // Laid out at the larger size, so it stays sharp and only its transform changes
+  const big = from.width > to.width ? from : to, at = r => `translate(${r.left}px,${r.top}px) scale(${r.width / big.width},${r.height / big.height})`;
+  Object.assign(g.style, {width: big.width + "px", height: big.height + "px", transform: at(to)});
+  document.body.append(g);
+  return {g, a: move(g, [{transform: at(from), borderRadius: "6px"}, {transform: at(to), borderRadius: "0px"}], ms)};
+}
+let dealtDay = null, introAt = 0, introDir = 0;
 function list() {
   const daily = mine(), all = Object.entries(names()).reverse().filter(([k]) => !daily[k]);
   $("own").hidden = !all.length;
   $("none").hidden = !!all.length || !$("morning").hidden;
   $("list").replaceChildren(...all.map(([key, name]) => {
-    const card = make("div", "mine"), open = make("button", "open"), cover = make("span", "pic"), del = make("button", "del", "Remove");
+    const card = make("div", "mine"); card.dataset.key = key;
+    const open = make("button", "open"), cover = make("span", "pic"), del = make("button", "del", "Remove");
     if (covers[key]) cover.style.backgroundImage = "url(" + covers[key] + ")";
     open.append(cover, make("span", "name", title(name))); open.onclick = () => openPaper(key).catch(fail);
     del.ariaLabel = "Remove " + title(name);
@@ -384,8 +406,17 @@ function deal() {
     b.onclick = () => { day = i; $("say").textContent = ""; deal(); };
     return b;
   }));
+  $("days").style.cssText = "--n:" + papers.length + ";--i:" + day;
   $("deck").replaceChildren(...papers[day].papers.map(p => story(papers[day], p)));
   about();
+  // First look: papers land one by one. Changing day: they slide in from that side
+  if (dealtDay !== day) { introDir = dealtDay === null ? 0 : Math.sign(day - dealtDay); dealtDay = day; introAt = performance.now(); }
+  const gone = performance.now() - introAt;
+  if (gone < 900 && !$("home").hidden) [...$("deck").children].forEach((c, i) => {
+    const a = introDir ? move(c, [{opacity: 0, transform: `translateX(${introDir * 44}px)`}, {opacity: 1, transform: "none"}], 320, {delay: i * 35})
+      : move(c, [{opacity: 0, transform: `translateY(-46px) rotate(${i % 2 ? 2.5 : -2.5}deg) scale(1.05)`}, {opacity: 1, transform: "none"}], 460, {delay: i * 90});
+    if (a) a.currentTime = gone; // carries on smoothly if the list is redrawn midway
+  });
 }
 const RING = '<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle cx="18" cy="18" r="15.915" pathLength="100"/></svg>';
 const SHEET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v13.500a1.500 1.500 0 0 0 3 0V8h-3M4 5v13a2 2 0 0 0 2 2h12.500M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg>';
@@ -406,7 +437,9 @@ function about() {
     const s = look(d, p), m = /^(\d+) of (\d+)$/.exec(s.now || "");
     box.classList.toggle("wait", !!s.now && !m);
     const first = coming.get(s.tag)?.l.cover?.(), pic = box.querySelector(".pic");
-    if (first && pic.classList.contains("none")) { pic.classList.remove("none"); pic.replaceChildren(); pic.style.backgroundImage = "url(" + first + ")"; }
+    if (first && pic.classList.contains("none")) { pic.classList.remove("none"); pic.replaceChildren(); pic.style.backgroundImage = "url(" + first + ")";
+      // The front page prints from top to bottom
+      move(pic, [{clipPath: "inset(0 0 100% 0)", transform: "translateY(-10px)"}, {clipPath: "inset(0 0 0% 0)", transform: "none"}], 750, {easing: "cubic-bezier(.4,.1,.3,1)"}); }
     const get = box.querySelector(".get"), ring = box.querySelector(".ring");
     ring.style.display = s.now ? "" : "none"; get.hidden = !!s.now;
     ring.style.setProperty("--p", m ? m[1] / m[2] * 100 : 0);
@@ -514,12 +547,22 @@ async function openPaper(key, stream) {
   if (old) old.destroy();
   id = key;
   localStorage["pages" + key] = doc.numPages;
+  const card = cardOf(key), from = card?.getBoundingClientRect(), fly = !calm() && !$("home").hidden && inView(from) && card.style.backgroundImage;
+  homeAt = scrollY;
   $("home").hidden = true; $("reader").hidden = false; $("title").textContent = stream ? stream.name : title(names()[key] || "");
   canvas.width = canvas.height = 1;
-  await buildStrip();
-  bars(true);
-  await show(+localStorage["page" + key] || 1);
+  let g;
+  canvas.style.visibility = fly ? "hidden" : "";
+  if (fly) { const w = view.clientWidth; g = ghost(from, {left: 0, top: pad() + 44, width: w, height: w * from.height / from.width}, card, 400); }
+  try {
+    await buildStrip(); bars(true);
+    await show(+localStorage["page" + key] || 1);
+  } finally {
+    if (g) { await over(g.a); canvas.style.visibility = ""; await over(move(g.g, [{opacity: 1}, {opacity: 0}], 140, {easing: "linear", fill: "forwards"})); g.g.remove(); }
+    canvas.style.visibility = "";
+  }
 }
+let homeAt = 0;
 let ready = Promise.resolve(), task, turnNo = 0;
 async function show(p) {
   if (p < 1 || p > doc.numPages) return;
@@ -579,7 +622,18 @@ $("prev").onclick = () => flip(n - 1).catch(fail);
 $("next").onclick = () => flip(n + 1).catch(fail);
 $("back").onclick = () => {
   if (turn) return;
-  stopPick(); $("reader").hidden = true; $("home").hidden = false; list(); makeCovers();
+  stopPick();
+  let snap_, from;
+  if (!calm() && canvas.width > 1 && atBase()) {
+    from = canvas.getBoundingClientRect(); snap_ = make("canvas"); snap_.width = Math.round(from.width * 2); snap_.height = Math.round(from.height * 2);
+    snap_.getContext("2d").drawImage(canvas, 0, 0, snap_.width, snap_.height);
+  }
+  $("reader").hidden = true; $("home").hidden = false; list(); scrollTo(0, homeAt);
+  const to = snap_ && cardOf(id)?.getBoundingClientRect();
+  if (inView(to)) {
+    const g = ghost(from, to, snap_, 380); move($("home"), [{opacity: .3}, {opacity: 1}], 260);
+    over(g.a).then(() => over(move(g.g, [{opacity: 1}, {opacity: 0}], 160, {easing: "linear", fill: "forwards"}))).then(() => { g.g.remove(); makeCovers(); });
+  } else makeCovers();
 };
 
 // The page turn. t is how far the top sheet is turned: 0 flat, 1 gone
@@ -875,6 +929,7 @@ $("use").onclick = () => take({x: frame.l, y: frame.t, w: frame.r - frame.l, h: 
 $("again").onclick = () => { $("share").close(); startPick(true); };
 addEventListener("resize", () => { stopPick(); });
 async function take(r) {
+  const spot_ = pick && pick.getBoundingClientRect();
   stopPick(); await ready;
   // The box is on screen; find the same area on the page
   const k = canvas.width / canvas.clientWidth, x = clamp((view.scrollLeft + r.x) * k, 0, canvas.width), y = clamp((view.scrollTop + r.y - pad()) * k, 0, canvas.height);
@@ -882,12 +937,24 @@ async function take(r) {
   if (w < 20 || h < 20) return;
   crop = make("canvas"); crop.width = w; crop.height = h; // full detail, never scaled down
   crop.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, crop.width, crop.height);
+  if (spot_ && !calm()) {
+    // The piece lifts off the page, then the sheet comes up to meet it
+    const lift = make("canvas"), q = Math.min(1, 1200 / crop.width); lift.width = crop.width * q; lift.height = crop.height * q; lift.getContext("2d").drawImage(crop, 0, 0, lift.width, lift.height);
+    const at = {left: spot_.left + r.x, top: spot_.top + r.y, width: r.w, height: r.h}, up = {left: at.left - r.w * .03, top: at.top - 26 - r.h * .03, width: r.w * 1.06, height: r.h * 1.06};
+    const flash = make("div"); flash.id = "flash"; $("reader").append(flash);
+    over(move(flash, [{opacity: .75}, {opacity: 0}], 260, {easing: "ease-out", fill: "forwards"})).then(() => flash.remove());
+    const g = ghost(at, up, lift, 300); await over(g.a); setTimeout(() => g.g.remove(), 260);
+  }
+  $("shot").style.visibility = "hidden";
   if (!$("share").open) $("share").showModal();
-  await compose().catch(fail);
+  try { await compose(); await $("shot").decode?.().catch(() => {}); } catch (e) { fail(e); }
+  $("shot").style.visibility = "";
+  move($("shot"), [{opacity: 0, transform: "translateY(-30px) rotate(-3deg) scale(1.08)"}, {opacity: 1, transform: "none"}], 420);
 }
 // The clipping carries its source, so whoever gets it knows where and when it was printed
 async function compose() {
   const me = ++run, m = mine()[id], shelf = papers.flatMap(d => d.papers).find(p => p.id === m?.id);
+  $("kind").style.cssText = "--n:2;--i:" + (kind === "clip" ? 0 : 1);
   for (const b of $("kind").children) b.ariaPressed = b.dataset.kind === kind;
   $("send").disabled = true; $("tip").textContent = "";
   const name = $("title").textContent + (shelf ? ", " + shelf.city : ""), line = (m ? when(m.date, {day: "numeric", month: "long", year: "numeric"}) + ", page " : "Page ") + n;
