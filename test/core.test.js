@@ -18,3 +18,10 @@ test('without settings, nothing is allowed and the section hides', () => {
   const p = process.env.APP_PASSWORD; delete process.env.APP_PASSWORD;
   assert.throws(() => signedIn(req({}))); process.env.APP_PASSWORD = p;
 });
+const { pack } = await import('../lib/pack.js');
+test('pack: count, sizes and bytes are where the app reads them', () => {
+  const b = pack([{ w: 2400, h: 3746, jpg: Buffer.from('abc') }, { w: 10, h: 20, jpg: Buffer.from('de') }]);
+  assert.equal(b.toString('latin1', 0, 4), 'PWF1'); assert.equal(b.readUInt16LE(4), 2);
+  assert.deepEqual([b.readUInt16LE(6), b.readUInt16LE(8), b.readUInt16LE(10), b.readUInt32LE(12), b.toString('latin1', 16, 19)], [0, 2400, 3746, 3, 'abc']);
+  assert.equal(b.length, 6 + 13 + 12);
+});

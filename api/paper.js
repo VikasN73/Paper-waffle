@@ -7,5 +7,5 @@ export async function GET(req) {
   if (!keptDates().includes(date) || !PAPERS.some(p => p.id === id)) return json({ error: 'Not found' }, 404);
   const r = await read(date, id);
   if (r?.statusCode !== 200) return json({ error: 'Not found' }, 404);
-  return new Response(r.stream, { headers: { 'Content-Type': 'application/pdf', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400', ...(r.blob.size ? { 'X-Size': String(r.blob.size) } : {}) } });
+  return new Response(r.stream, { headers: { 'Content-Type': 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400', ...(r.blob.size ? { 'X-Size': String(r.blob.size) } : {}) } });
 }

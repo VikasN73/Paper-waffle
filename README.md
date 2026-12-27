@@ -4,7 +4,7 @@ Read newspaper PDFs on your phone: add a PDF or a Google Drive link, turn pages,
 
 ## Morning papers
 
-An optional, password-protected section for the owner. Each morning it saves Rajasthan Patrika (Udaipur), The Economic Times (Delhi) and The Times of India (Delhi) as PDFs, and deletes them after 3 days, on the server and on the phone. For one person's private reading: keep the password and the Blob store private. The papers belong to their publishers. Without the settings below, the section stays hidden.
+An optional, password-protected section for the owner. Each morning it saves Rajasthan Patrika (Udaipur), The Economic Times (Delhi) and The Times of India (Delhi) at full size, and deletes them after 3 days, on the server and on the phone. For one person's private reading: keep the password and the Blob store private. The papers belong to their publishers. Without the settings below, the section stays hidden.
 
 ## Set it up on Vercel
 

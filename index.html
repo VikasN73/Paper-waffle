@@ -5,144 +5,132 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paper-waffle">
-<meta name="theme-color" content="#e6e4de">
+<meta name="theme-color" content="#f4f3f0">
 <title>Paper-waffle</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png">
 <script src="/vendor/pdf.min.js"></script>
 <style>
-@font-face{font-family:Mast;src:url(/fonts/masthead.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Head;src:url(/fonts/headline.woff2) format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:Text;src:url(/fonts/text.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@font-face{font-family:Text;src:url(/fonts/text-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
-@font-face{font-family:Hindi;src:url(/fonts/hindi.woff2) format("woff2");font-display:swap;unicode-range:U+0900-097F,U+200C-200D}
-/* The app is a front page: black ink and rules on newsprint, no other colour but the press marks */
-:root{color-scheme:light dark;--paper:light-dark(#e6e4de,#1d1d1c);--ink:light-dark(#151515,#e9e7e1);--soft:light-dark(#4b4a47,#b3b0a9);--hair:light-dark(#15151566,#e9e7e14d)}
+@font-face{font-family:News;src:url(/fonts/news.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;--paper:light-dark(#f4f3f0,#191919);--ink:light-dark(#1c1c1c,#e9e8e5);--soft:light-dark(#6a6966,#a3a19d);--hair:light-dark(#1c1c1c2e,#e9e8e530);--field:light-dark(#fff,#242424);
+  --title:News,Georgia,serif;--ui:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper) url(/grain.png);color:var(--ink);font:17px/1.35 Text,Hindi,Georgia,serif;overflow-x:clip}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font:15px/1.4 var(--ui);overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button{padding:0;border:0;border-radius:0;background:none;cursor:pointer;touch-action:manipulation;text-align:inherit}
 button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--ink);outline-offset:3px}
-svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
-h1,h2,h3,p{margin:0}
-h2,h3{font-family:Head,Hindi,Georgia,serif;font-weight:700;line-height:1;letter-spacing:-.005em;text-wrap:balance}
-.ink{display:block;min-height:46px;padding:4px 12px 2px;background:var(--ink);color:var(--paper);font:700 20px/1.1 Head,Georgia,serif;text-align:center}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+h2{font:450 24px/1.15 var(--title)}
+.ink{display:block;min-height:46px;padding:0 18px;border-radius:4px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:500;text-align:center}
 .ink:active{opacity:.8}
 
 /* Front page */
-#home{max-width:620px;margin:auto;padding:calc(6px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-h1{font:400 clamp(54px,17.2vw,96px)/1 Mast,Head,serif;text-align:center;white-space:nowrap;margin:2px 0 6px}
-#line{display:flex;justify-content:space-between;align-items:center;border-top:4px double var(--ink);border-bottom:1px solid var(--ink);font-size:15.5px}
-#line button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-#days{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--ink)}
-#days button{min-height:44px;padding-top:2px;text-align:center;font-style:italic;font-size:17px}
-#days button+button{border-left:1px solid var(--hair)}
-#days .on{font-style:normal;font-weight:700;box-shadow:inset 0 -4px var(--ink)}
-.story{display:flex;flex-direction:column}
-.pic{position:relative;display:block;width:100%;aspect-ratio:3/4.55;background:#fbfaf7 center top/cover no-repeat;outline:1px solid var(--hair)}
-.pic.none{display:grid;place-items:center;padding:14px;background:radial-gradient(circle,#15151590 27%,#0000 30%) 0 0/5px 5px,#d5d2ca;color:#151515}
-.pic.none span{padding:10px 8px 6px;background:#e6e4de;font:700 19px/1.05 Head,Hindi,serif;text-align:center}
-/* Four press colours fill in as a paper is saved */
-.press{position:absolute;inset:auto 0 0;height:8px;background:linear-gradient(90deg,#00a0dc 25%,#e0218a 0 50%,#ffd900 0 75%,#151515 0);background-size:100% 100%;clip-path:inset(0 calc(100% - var(--done,0%)) 0 0)}
-#lead{padding:12px 0 16px;border-bottom:4px double var(--ink)}
-#lead h2{font-size:clamp(42px,13.4vw,76px);line-height:.92;margin-bottom:12px}
-#lead .body{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr)}
-#lead .pic{width:calc(100% - 12px)}
-#lead .side{display:flex;flex-direction:column;gap:10px;padding-left:12px;border-left:1px solid var(--hair);font-size:18px;line-height:1.28}
-#lead .side .big{font:700 74px/.8 Head,serif;margin:4px 0 0 -3px}
-#lead .ink{margin-top:auto}
-#cols{display:grid;grid-template-columns:1fr 1fr;padding:14px 0 18px;border-bottom:1px solid var(--ink)}
-#cols .story:first-child{padding-right:14px}#cols .story+.story{padding-left:14px;border-left:1px solid var(--hair)}
-#cols .story{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-content:start}
-#cols h3{font-size:29px;line-height:.96;margin-bottom:10px}
-#cols .facts{padding:8px 0 0;color:var(--soft);font-size:16px}
-.jump{min-height:44px;margin-top:auto;font-size:18px;font-style:italic;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.jump:disabled,.ink:disabled{text-decoration:none;cursor:default}
-#say{padding:12px 0;border-bottom:1px solid var(--ink);font-weight:600}
+#home{max-width:600px;margin:auto;padding:calc(6px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
+#home>header{position:relative;padding:8px 44px 12px;text-align:center;border-bottom:1px solid var(--ink)}
+h1{font:400 30px/1.1 var(--title);letter-spacing:-.01em}
+#date{margin-top:4px;color:var(--soft);font-size:13px}
+#plus{position:absolute;right:-11px;top:4px;display:grid;place-items:center;width:44px;height:44px}
+#days{display:flex;justify-content:center;gap:26px;border-bottom:1px solid var(--hair)}
+#days button{min-height:44px;color:var(--soft);font-size:14px;border-bottom:1px solid transparent;margin-bottom:-1px}
+#days .on{color:var(--ink);border-color:var(--ink)}
+.story{display:block;width:100%}
+.pic{position:relative;display:block;width:100%;aspect-ratio:3/4.6;background:#fff center top/cover no-repeat;box-shadow:0 0 0 1px var(--hair)}
+.pic.none{background:var(--field)}
+.press{position:absolute;left:0;bottom:-2px;height:2px;width:0;background:var(--ink);transition:width .25s}
+.busy .press{width:26%;animation:run 1.3s ease-in-out infinite alternate}
+@keyframes run{to{left:74%}}
+.words{display:grid;justify-items:start}
+.name{font:450 19px/1.15 var(--title)}
+.city,.state{color:var(--soft);font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+#lead{padding:18px 0;border-bottom:1px solid var(--hair)}
+#lead .story{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+#lead .words{align-content:start;gap:2px}
+#lead .name{font-size:27px;line-height:1.08;margin-bottom:6px;font-weight:400}
+#cols{display:grid;grid-template-columns:1fr 1fr;padding:18px 0}
+#cols .story{align-self:start}
+#cols .story:first-child{padding-right:16px}#cols .story+.story{padding-left:16px;border-left:1px solid var(--hair)}
+#cols .words{padding-top:10px}
+#say{padding:0 0 14px;color:var(--soft);font-size:14px;text-align:center}
 #say:empty{display:none}
-#sign{padding:20px 0 24px;border-bottom:4px double var(--ink);display:grid;gap:14px}
-#sign h2,#none h2{font-size:clamp(42px,13vw,72px);line-height:.93}
-#sign p,#none p{font-size:19px}
-#sign input,#link{width:100%;height:50px;padding:4px 12px 0;border:1px solid var(--ink);border-radius:0;background:light-dark(#f7f6f2,#121212);font-size:18px}
-#none{padding:20px 0 24px;border-bottom:4px double var(--ink);display:grid;gap:14px}
-#own{padding-top:14px}
-#own h2{font-size:26px;margin-bottom:12px}
-#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}
+#sign,#none{max-width:340px;margin:auto;padding:44px 0;display:grid;gap:12px}
+#sign p,#none p{color:var(--soft);margin-bottom:4px}
+#sign input,#link{width:100%;height:46px;padding:0 12px;border:1px solid var(--hair);border-radius:4px;background:var(--field);font-size:16px}
+#own{border-top:1px solid var(--hair);padding-top:18px}
+#own h2{font-size:19px;margin-bottom:12px}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}
 .mine .open{display:block;width:100%}
-.mine .name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font:700 18px/1.16 Head,Hindi,serif;overflow-wrap:anywhere}
-.mine .del{min-height:44px;color:var(--soft);font-size:15.5px;font-style:italic;text-decoration:underline;text-underline-offset:3px}
-#marks{display:flex;justify-content:center;gap:9px;padding-top:26px}
-#marks i{width:11px;height:11px;border-radius:50%;background:#00a0dc}#marks i:nth-child(2){background:#e0218a}#marks i:nth-child(3){background:#ffd900}#marks i:nth-child(4){background:var(--ink)}
+.mine .name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.mine .del{min-height:44px;color:var(--soft);font-size:13px}
 
 /* Panels */
-dialog{width:100%;max-width:620px;margin:auto auto 0;padding:0;border:0;border-top:7px double var(--ink);background:var(--paper) url(/grain.png);color:var(--ink);max-height:none;overscroll-behavior:contain}
-dialog::backdrop{background:#0b0b0bA6}
-dialog[open]{animation:rise .26s cubic-bezier(.2,.8,.2,1)}
-@keyframes rise{from{transform:translateY(50%)}}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--ink)}
-.bar h2{font-size:29px;padding-top:4px}
-.text{min-height:48px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-#add .in{display:grid;gap:14px;padding:6px 16px calc(22px + env(safe-area-inset-bottom))}
-#add label.pdf{display:grid;place-items:center;height:52px;cursor:pointer}
+dialog{width:100%;max-width:600px;margin:auto auto 0;padding:0;border:0;border-radius:14px 14px 0 0;background:var(--paper);color:var(--ink);max-height:none;overscroll-behavior:contain}
+dialog::backdrop{background:#0008}
+dialog[open]{animation:rise .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(40%)}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar h2{font-size:21px}
+.text{min-height:48px;color:var(--soft)}
+#add .in{display:grid;gap:14px;padding:8px 18px calc(22px + env(safe-area-inset-bottom))}
+#add label.pdf{display:grid;place-items:center;height:48px;cursor:pointer}
 #add .pdf input{position:absolute;opacity:0;width:1px;height:1px}
 #drive{display:grid;grid-template-columns:1fr auto;gap:8px}
-#drive span{grid-column:1/-1;margin-bottom:-4px}
-#get{height:50px;min-width:84px}
-#note:empty{display:none}
+#drive span{grid-column:1/-1;margin-bottom:-2px;color:var(--soft);font-size:13px}
+#get{height:46px}
+#note{color:var(--soft);font-size:14px}#note:empty{display:none}
 
 /* Reader */
-#reader{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--paper) url(/grain.png);animation:open .22s ease-out}
+#reader{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);animation:open .22s ease-out}
 @keyframes open{from{opacity:0;transform:scale(.97)}}
-#top{margin:0 12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;padding-top:env(safe-area-inset-top);min-height:calc(46px + env(safe-area-inset-top));border-bottom:4px double var(--ink)}
+#top{margin:0 12px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;padding-top:env(safe-area-inset-top);min-height:calc(46px + env(safe-area-inset-top));border-bottom:1px solid var(--hair)}
 #back{display:grid;place-items:center start;height:44px}
-#title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 22px/1.2 Head,Hindi,serif;padding-top:3px}
-#where{font-style:italic;font-variant-numeric:tabular-nums lining-nums}
+#title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:450 17px/1.3 var(--title)}
+#where{color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+#view.wait #page{opacity:.35;transition:opacity .2s}
 #view{position:relative;flex:1;min-height:0;overflow:auto;padding-top:var(--lift,0px);touch-action:pan-y;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 .zoomed #view{touch-action:pan-x pan-y}
 #page{display:block;width:100%}
 .turn{position:absolute;left:0;z-index:2;pointer-events:none}
-nav{flex:none;margin:0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0 max(10px,calc(env(safe-area-inset-bottom) - 8px));border-top:1px solid var(--ink)}
+nav{flex:none;margin:0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0 max(10px,calc(env(safe-area-inset-bottom) - 8px));border-top:1px solid var(--hair)}
 #strip{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
 #strip button{position:relative;flex:none;height:54px;background:#cfccc4;opacity:.6}
-#strip button.on{opacity:1;outline:3px solid var(--ink);outline-offset:0}
+#strip button.on{opacity:1;outline:1.5px solid var(--ink);outline-offset:1px}
 #strip canvas{display:block;width:100%;height:100%}
 #pages{display:none;justify-content:center;align-items:center}
 #pages button{display:grid;place-items:center;width:52px;height:48px}
-#num{min-width:82px;text-align:center;font-style:italic;font-variant-numeric:tabular-nums lining-nums}
+#num{min-width:78px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
 .zoomed #strip{display:none}.zoomed #pages{display:flex}
-#ask{min-height:48px;padding:4px 20px 2px}
+#ask{display:grid;place-items:center;width:48px;height:48px}
 
 /* Cutting out an article */
 #pick{position:absolute;inset:0;z-index:4;touch-action:none;cursor:crosshair;overflow:hidden}
-#box{position:absolute;box-shadow:0 0 0 2000px #0b0b0b99;outline:2px dashed #fff;outline-offset:2px}
+#box{position:absolute;box-shadow:0 0 0 2000px #0b0b0b99;outline:1.5px dashed #fff;outline-offset:2px}
 #box.idle{inset:0;width:auto;height:auto;outline:0;background:#0b0b0b66;box-shadow:none}
-#hint{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px max(12px,env(safe-area-inset-bottom)) 14px;border-top:4px double var(--ink);font-size:18px;line-height:1.15}
+#hint{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px max(12px,env(safe-area-inset-bottom)) 14px;border-top:1px solid var(--hair);font-size:14px;line-height:1.3}
 #hint div{display:flex;gap:16px;flex:none}
-#hint button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#hint button{min-height:44px;font-weight:500}
 
 /* Sharing a clipping */
 #share .bar{margin:6px 16px 0}
 #stage{display:grid;place-items:center;height:min(50dvh,440px);margin:12px 16px 0}
 #stage img{max-width:100%;max-height:min(50dvh,440px);-webkit-touch-callout:default}
-#kind{display:grid;grid-template-columns:1fr 1fr;margin:12px 16px 0;border-block:1px solid var(--ink)}
-#kind button{height:46px;padding-top:2px;text-align:center;font-style:italic}
-#kind button+button{border-left:1px solid var(--hair)}
-#kind [aria-pressed=true]{font-style:normal;font-weight:700;box-shadow:inset 0 -4px var(--ink)}
-#send{width:calc(100% - 32px);height:54px;margin:14px 16px 0;font-size:23px}
+#kind{display:grid;grid-template-columns:1fr 1fr;margin:12px 16px 0;border-bottom:1px solid var(--hair)}
+#kind button{height:44px;text-align:center;color:var(--soft);font-size:14px;border-bottom:1px solid transparent;margin-bottom:-1px}
+#kind [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+#send{width:calc(100% - 32px);height:48px;margin:14px 16px 0}
 #send:disabled{opacity:.5}
-#tip{padding:10px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;font-style:italic}
+#tip{padding:10px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;color:var(--soft);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main id="home">
-  <h1>Paper-waffle</h1>
-  <div id="line"><span id="date"></span><button id="plus">Add a paper</button></div>
+  <header><h1>Paper-waffle</h1><p id="date"></p><button id="plus" aria-label="Add a paper"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
   <section id="morning" hidden aria-label="Morning papers">
     <form id="sign" hidden>
-      <h2>Sign in for your morning papers</h2><p>You only need to do this once on this phone.</p>
+      <h2>Your morning papers</h2><p>Sign in once on this phone.</p>
       <input id="pass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
       <button class="ink">Sign in</button>
     </form>
@@ -151,7 +139,6 @@ nav{flex:none;margin:0 12px;display:grid;grid-template-columns:minmax(0,1fr) aut
   </section>
   <section id="none" hidden><h2>Bring your newspaper</h2><p>Add a PDF from your phone or Google Drive, then turn its pages like the real thing.</p><button class="ink" id="first">Add a paper</button></section>
   <section id="own" hidden><h2>Your papers</h2><div id="list"></div></section>
-  <div id="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </main>
 
 <dialog id="add" aria-label="Add a paper"><div class="in">
@@ -167,9 +154,9 @@ nav{flex:none;margin:0 12px;display:grid;grid-template-columns:minmax(0,1fr) aut
   <nav id="nav">
     <div><div id="strip"></div>
       <div id="pages"><button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="num"></span><button id="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    <button id="ask" class="ink">Share</button>
+    <button id="ask" aria-label="Share an article"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M7 11H5.500v9h13v-9H17"/></svg></button>
   </nav>
-  <div id="hint" hidden><span>Draw a box round an article to cut it out</span><div><button id="all">Whole screen</button><button id="nopick">Cancel</button></div></div>
+  <div id="hint" hidden><span>Draw a box round an article</span><div><button id="all">Whole screen</button><button id="nopick">Cancel</button></div></div>
 </div>
 
 <dialog id="share" aria-label="Share clipping">
@@ -218,15 +205,44 @@ function photos(data) {
   }
   return out;
 }
+// Papers arrive as a stream of full-size pages (see lib/pack.js). The first can be read while the rest load.
+function live() {
+  const pages = [], wait = [], parts = [], subs = new Set();
+  let head = new Uint8Array(6), fill = 0, body = null, now = null, size = 0;
+  const L = {numPages: 0, exact: true, got: 0, destroy() {}, has: p => !!pages[p - 1], change: f => subs.add(f)};
+  const slot = i => wait[i] ??= (() => { let ok, no; const p = new Promise((a, b) => { ok = a; no = b; }); p.catch(() => {}); return {p, ok, no}; })();
+  L.push = chunk => {
+    parts.push(chunk); size += chunk.length;
+    for (let at = 0; at < chunk.length;) {
+      const to = body || head, n = Math.min(to.length - fill, chunk.length - at);
+      to.set(chunk.subarray(at, at + n), fill); fill += n; at += n;
+      if (fill < to.length) return;
+      fill = 0; const v = new DataView(to.buffer);
+      if (body) {
+        pages[now.i] = {w: now.w, h: now.h, blob: new Blob([body], {type: "image/jpeg"})}; body = null; L.got++;
+        slot(now.i).ok(); subs.forEach(f => f());
+      } else if (!L.numPages) {
+        if (v.getUint32(0) !== 0x50574631) throw Error("format");
+        L.numPages = v.getUint16(4, true); head = new Uint8Array(10); subs.forEach(f => f());
+      } else { now = {i: v.getUint16(0, true), w: v.getUint16(2, true), h: v.getUint16(4, true)}; body = new Uint8Array(v.getUint32(6, true)); }
+    }
+  };
+  L.done = () => L.numPages > 0 && L.got === L.numPages;
+  L.fail = () => { L.dead = true; for (let i = 0; i < Math.max(1, L.numPages); i++) if (!pages[i]) slot(i).no(Error("That page didn't load. Check your internet and open the paper again.")); };
+  L.data = () => new Blob(parts).arrayBuffer();
+  L.size = () => size;
+  L.first = () => slot(0).p;
+  L.getPage = async p => { if (!pages[p - 1]) await slot(p - 1).p; return picture(pages[p - 1]); };
+  return L;
+}
+const picture = ({w, h, blob}) => ({getViewport: ({scale}) => ({width: w * scale, height: h * scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: createImageBitmap(blob).then(im => {
+  g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
+})})});
 async function openDoc(data, daily) {
+  if (new TextDecoder().decode(new Uint8Array(data, 0, 4)) === "PWF1") { const l = live(); l.push(new Uint8Array(data)); return l; }
   const pics = daily && window.createImageBitmap ? photos(data) : null;
   if (!pics?.length) return pdfjsLib.getDocument({data}).promise;
-  return {numPages: pics.length, exact: true, destroy() {}, getPage: async p => {
-    const {w, h, blob} = pics[p - 1];
-    return {getViewport: ({scale}) => ({width: w * scale, height: h * scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: createImageBitmap(blob).then(im => {
-      g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
-    })})};
-  }};
+  return {numPages: pics.length, exact: true, destroy() {}, getPage: async p => picture(pics[p - 1])};
 }
 
 // Papers kept on the phone
@@ -260,13 +276,12 @@ async function dropPaper(key) {
   for (const k of ["page", "pages", "thumb"]) localStorage.removeItem(k + key);
   list();
 }
-async function addPaper(name, data, daily, quiet) {
-  const key = "k" + Date.now();
+async function addPaper(name, data, daily, quiet, key = "k" + Date.now()) {
   await store("readwrite", s => s.put({id: key, data}));
   localStorage.names = JSON.stringify({...names(), [key]: name});
   if (daily) {
     const old = Object.entries(mine()).filter(([, m]) => m.date === daily.date && m.id === daily.id).map(([k]) => k);
-    if (old.length && localStorage["page" + old[0]]) localStorage["page" + key] = localStorage["page" + old[0]];
+    if (old.length && localStorage["page" + old[0]]) localStorage["page" + key] ??= localStorage["page" + old[0]];
     localStorage.morning = JSON.stringify({...mine(), [key]: daily});
     for (const k of old) await dropPaper(k);
   } else $("add").close();
@@ -330,7 +345,7 @@ async function makeCovers() {
 
 // Morning papers. The last known shelf is remembered, so it shows at once and without internet.
 let papers = read("shelf", []), day = 0, want = "", filling = false;
-const getting = new Map(), HINDI = {patrika: "राजस्थान पत्रिका"};
+const getting = new Map();
 function look(d, p) {
   const tag = d.date + p.id, key = Object.keys(mine()).find(k => mine()[k].date + mine()[k].id === tag);
   return {tag, key, now: getting.get(tag), ready: !!key || p.size > 0, total: localStorage["pages" + key], page: +localStorage["page" + key] || 1};
@@ -360,13 +375,11 @@ function deal() {
   about();
 }
 function story(d, p, lead) {
-  const s = look(d, p), box = make("article", "story"), pic = make("button", "pic"), h = make(lead ? "h2" : "h3", "", p.name), act = make("button", lead ? "ink" : "jump"), facts = make("div", lead ? "side" : "facts");
-  box.dataset.tag = s.tag; act.dataset.act = ""; facts.dataset.facts = "";
-  if (s.ready) pic.style.backgroundImage = "url(" + (covers[s.key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")";
-  else { pic.classList.add("none"); pic.append(make("span", "", HINDI[p.id] || p.name)); }
-  pic.append(make("i", "press")); pic.ariaLabel = p.name; pic.onclick = act.onclick = () => go(d, p);
-  if (lead) { const body = make("div", "body"); facts.append(make("div"), act); body.append(pic, facts); box.append(h, body); }
-  else box.append(h, pic, facts, act);
+  const s = look(d, p), box = make("button", "story"), pic = make("span", "pic"), words = make("span", "words");
+  box.dataset.tag = s.tag;
+  if (s.ready) pic.style.backgroundImage = "url(" + (covers[s.key] || "/api/cover?date=" + d.date + "&id=" + p.id) + ")"; else pic.classList.add("none");
+  pic.append(make("i", "press")); words.append(make("span", "name", p.name), make("span", "city", p.city), make("span", "state"));
+  box.append(pic, words); box.onclick = () => go(d, p);
   return box;
 }
 // Words and progress change in place, so taps and scrolling aren't interrupted
@@ -374,60 +387,69 @@ function about() {
   const d = papers[day]; if (!d) return;
   for (const p of d.papers) {
     const box = $("shelf").querySelector('[data-tag="' + d.date + p.id + '"]'); if (!box) continue;
-    const s = look(d, p), pct = s.now?.endsWith("%"), lead = !!box.closest("#lead"), act = box.querySelector("[data-act]"), facts = box.querySelector("[data-facts]");
-    box.querySelector(".press").style.setProperty("--done", pct ? s.now : "0%");
-    act.textContent = pct ? (want === s.tag ? "Opening " : "Saving ") + s.now : s.now ? "Getting it…" : !s.ready ? "Get this paper" : s.page > 1 ? (lead ? "Continue" : "Continued on page " + s.page) : lead ? "Read" : "Read from page 1";
-    act.disabled = !!s.now && !pct;
-    const state = s.now === "asking" ? "This takes up to 5 minutes." : !s.ready ? "Not here yet." : "";
-    if (lead) {
-      const words = [make("p", "", p.city + " edition")];
-      if (state) words.push(make("p", "", state));
-      else if (s.total) words.push(make("p", "big", s.page > 1 ? s.page : s.total), make("p", "", s.page > 1 ? "is your page, of " + s.total : "pages"));
-      facts.firstChild.replaceChildren(...words);
-    } else facts.textContent = p.city + (state ? ". " + state : s.total ? ", " + s.total + " pages" : "");
+    const s = look(d, p), m = /^(\d+) of (\d+)$/.exec(s.now || "");
+    box.classList.toggle("busy", !!s.now && !m);
+    box.querySelector(".press").style.width = m ? m[1] / m[2] * 100 + "%" : "";
+    box.querySelector(".state").textContent = s.now ? (want === s.tag ? "Opening" : m ? "Loading " + s.now : "Loading") : !s.ready ? "Tap to get" : s.page > 1 ? "Page " + s.page + " of " + s.total : s.total ? s.total + " pages" : "";
   }
 }
 function go(d, p) {
-  const s = look(d, p);
-  if (s.now) { if (s.now.endsWith("%")) { want = s.tag; about(); } }
-  else if (s.key) openPaper(s.key).catch(fail);
-  else if (p.size) { want = s.tag; copyPaper(d.date, p, s.tag); }
-  else askPaper(d.date, p, s.tag);
+  const s = look(d, p), c = coming.get(s.tag);
+  if (s.key && !c) return openPaper(s.key).catch(fail);
+  if (c?.l.has(1)) return openPaper(c.key, c.l).catch(fail);
+  want = s.tag; if (c) about(); else bring(d.date, p, s.tag);
 }
+// Bring today's papers in without being asked, one at a time
 async function fill() {
   if (filling || navigator.connection?.saveData) return;
   filling = true;
   const d = papers[0];
-  for (const p of d ? d.papers : []) { const s = look(d, p); if (p.size && !s.now && (!s.key || (mine()[s.key].size !== p.size && ($("reader").hidden || s.key !== id)))) await copyPaper(d.date, p, s.tag); }
+  for (const p of d ? d.papers : []) {
+    const s = look(d, p); if (s.now) continue;
+    if (p.size) { if (!s.key || (mine()[s.key].size !== p.size && ($("reader").hidden || s.key !== id))) await bring(d.date, p, s.tag); }
+    else if (!s.key && d.date === today() && new Date().getHours() >= 6 && Date.now() - (read("tried", {})[s.tag] || 0) > 9e5) {
+      localStorage.tried = JSON.stringify({[s.tag]: Date.now(), ...Object.fromEntries(Object.entries(read("tried", {})).filter(([k]) => k !== s.tag && k.startsWith(d.date)))});
+      await bring(d.date, p, s.tag, true);
+    }
+  }
   filling = false;
 }
-async function copyPaper(date, p, tag) {
-  getting.set(tag, "0%"); about(); $("say").textContent = "";
+const coming = new Map();
+async function bring(date, p, tag, quiet) {
+  const l = live(), key = "k" + Date.now(), asked = () => want === tag;
+  l.name = p.name; coming.set(tag, {l, key}); getting.set(tag, "asking"); about(); if (!quiet) $("say").textContent = "";
+  l.change(() => { getting.set(tag, l.got + " of " + l.numPages); about(); });
+  l.first().then(() => { if (asked() && !$("home").hidden) { want = ""; return openPaper(key, l); } }).catch(() => {});
+  let word = "failed";
   try {
-    const r = await fetch("/api/paper?date=" + date + "&id=" + p.id); if (!r.ok) throw Error(r.status);
-    const data = await pull(r, s => { const v = Math.min(99, Math.round(s / p.size * 100)) + "%"; if (v !== getting.get(tag)) { getting.set(tag, v); about(); } });
-    if (data.byteLength !== p.size) throw Error("short");
-    getting.delete(tag);
-    await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), data, {date, id: p.id, size: p.size}, want !== tag || $("home").hidden);
-  } catch (e) { if (want === tag) $("say").textContent = "Couldn't open " + p.name + ". Check your internet and try again."; }
-  if (want === tag) want = "";
-  getting.delete(tag); about();
-}
-async function askPaper(date, p, tag) {
-  getting.set(tag, "asking"); about(); $("say").textContent = "";
-  let r = "failed";
-  try { r = (await (await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date})})).json()).result[p.id]; }
-  catch (e) { console.warn(e); }
-  getting.delete(tag);
-  if (/saved/.test(r)) {
-    want = tag; await loadMorning();
-    const got = papers.find(x => x.date === date)?.papers.find(x => x.id === p.id);
-    if (got?.size && !getting.has(tag) && want === tag) await copyPaper(date, got, tag);
-    return;
+    const r = p.size ? await fetch("/api/paper?date=" + date + "&id=" + p.id)
+      : await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date})});
+    if ((r.headers.get("content-type") || "").includes("json")) {
+      word = (await r.json()).result?.[p.id] || word;
+      if (word === "already saved") { await refresh(); const now = papers.find(d => d.date === date)?.papers.find(x => x.id === p.id); getting.delete(tag); if (now?.size && !p.size) return bring(date, now, tag, quiet); }
+    } else if (r.ok) {
+      const first = [], stream = r.body.getReader(); let pack, data, size = 0;
+      for (;;) {
+        const {done, value} = await stream.read(); if (done) break;
+        size += value.length;
+        if (pack === undefined) { pack = value[0] === 80; } // "P" of PWF1. Papers saved before today are PDFs
+        if (pack) l.push(value); else first.push(value);
+      }
+      if (pack ? !l.done() : size !== p.size) throw Error("short");
+      data = pack ? await l.data() : await new Blob(first).arrayBuffer();
+      getting.delete(tag); word = "ok";
+      await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), data, {date, id: p.id, size}, pack || !asked() || $("home").hidden, key);
+    }
+  } catch (e) { console.warn(e); }
+  if (word !== "ok") {
+    l.fail();
+    if (asked() || !quiet) $("say").textContent = {"not out yet": p.name + " isn't out yet.", blocked: "InduPaper is refusing requests from this app."}[word] || p.name + " didn't load. Tap it to try again.";
   }
-  about();
-  $("say").textContent = {"not out yet": p.name + " isn't out yet. Try again later.", blocked: "InduPaper is refusing requests from this app."}[r]
-    || "Couldn't get " + p.name + ". Try again in a few minutes.";
+  if (asked()) want = "";
+  coming.delete(tag); getting.delete(tag); about();
+}
+async function refresh() {
+  const r = await fetch("/api/papers"); if (r.ok) { papers = (await r.json()).days; localStorage.shelf = JSON.stringify(papers); }
 }
 $("sign").onsubmit = async e => {
   e.preventDefault(); $("say").textContent = "";
@@ -464,15 +486,14 @@ function snap(p) {
 }
 
 // Reading pages
-async function openPaper(key) {
-  const paper = await store("readonly", s => s.get(key));
-  const old = doc;
-  doc = await openDoc(paper.data, !!mine()[key]);
+async function openPaper(key, stream) {
+  const old = doc, next = stream || await openDoc((await store("readonly", s => s.get(key))).data, !!mine()[key]);
+  doc = next;
   snaps.clear(); pending.clear();
   if (old) old.destroy();
   id = key;
   localStorage["pages" + key] = doc.numPages;
-  $("home").hidden = true; $("reader").hidden = false; $("title").textContent = title(names()[key] || "");
+  $("home").hidden = true; $("reader").hidden = false; $("title").textContent = stream ? stream.name : title(names()[key] || "");
   canvas.width = canvas.height = 1;
   await buildStrip();
   await show(+localStorage["page" + key] || 1);
@@ -485,8 +506,11 @@ async function show(p) {
   $("num").textContent = $("where").textContent = n + " of " + doc.numPages;
   markStrip();
   if (task) task.cancel();
-  const quick = await snap(p);
+  if (doc.has && !doc.has(p)) { $("view").classList.add("wait"); $("where").textContent = "Loading page " + n; }
+  let quick;
+  try { quick = await snap(p); } finally { if (me === turnNo) $("view").classList.remove("wait"); }
   if (me !== turnNo) return;
+  $("where").textContent = n + " of " + doc.numPages;
   // Morning papers: one canvas dot for every dot in the original page
   const full = doc.exact ? (await doc.getPage(p)).getViewport({scale: 1}).width : 3000;
   if (me !== turnNo) return;
@@ -611,7 +635,7 @@ async function settle(go) {
 }
 async function flip(to) {
   if (turn || to === n || to < 1 || to > doc.numPages) return;
-  if (z > 1 || calm()) return show(to);
+  if (z > 1 || calm() || (doc.has && !doc.has(to))) return show(to);
   await snap(to);
   if (begin(to)) await settle(true);
 }
@@ -787,14 +811,14 @@ async function compose() {
   const me = ++run, m = mine()[id], shelf = papers.flatMap(d => d.papers).find(p => p.id === m?.id);
   for (const b of $("kind").children) b.ariaPressed = b.dataset.kind === kind;
   $("send").disabled = true; $("tip").textContent = "";
-  await Promise.all([document.fonts.load("700 40px Head"), document.fonts.load("italic 500 40px Text"), document.fonts.load("40px Hindi", "अ")]).catch(() => {});
+  await Promise.all([document.fonts.load("500 40px News"), document.fonts.load("400 40px News")]).catch(() => {});
   const name = $("title").textContent + (shelf ? ", " + shelf.city : ""), line = (m ? when(m.date, {day: "numeric", month: "long", year: "numeric"}) + ", page " : "Page ") + n;
-  const c = make("canvas"), g = c.getContext("2d"), HEAD = "700 #px Head, Hindi, serif", TEXT = "italic 500 #px Text, serif";
+  const c = make("canvas"), g = c.getContext("2d"), HEAD = "500 #px News, serif", TEXT = "400 #px News, serif";
   const fit = (t, font, size, max) => { do g.font = font.replace("#", size); while (g.measureText(t).width > max && (size -= 1) > 10); };
   const story = kind === "story", s = story ? Math.min(900 / crop.width, 1180 / crop.height) : 1, w = Math.round(crop.width * s), h = Math.round(crop.height * s);
   const u = story ? 1080 : Math.max(w, 700), rim = Math.round(u * .024), gap = Math.round(u * .05), foot = Math.round(u * .1);
   c.width = story ? 1080 : u + (rim + gap) * 2; c.height = story ? 1920 : h + (rim + gap) * 2 + foot;
-  g.fillStyle = "#d3d0c8"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#e3e1dc"; g.fillRect(0, 0, c.width, c.height);
   // Torn edges sit in the white rim, so nothing of the article is lost
   const x = Math.round((c.width - w) / 2), y = story ? Math.round(230 + (1180 - h) / 2) : rim + gap;
   let seed = w * 31 + h; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
