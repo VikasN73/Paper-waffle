@@ -254,9 +254,28 @@ function live() {
   L.getPage = async p => { if (!pages[p - 1]) await slot(p - 1).p; return picture(pages[p - 1]); };
   return L;
 }
-const picture = ({w, h, blob}) => ({getViewport: ({scale}) => ({width: w * scale, height: h * scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: createImageBitmap(blob).then(im => {
-  g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
-})})});
+// Published pages have blank margins. Leaving most of them off the screen makes the print larger.
+async function margins(pic) {
+  const W = 240, H = Math.round(W * pic.h / pic.w), c = make("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", {willReadFrequently: true}), im = await createImageBitmap(pic.blob);
+  g.drawImage(im, 0, 0, W, H); im.close?.();
+  const d = g.getImageData(0, 0, W, H).data, at = (x, y) => (y * W + x) * 4;
+  // The paper's own colour, from the four corners
+  const corner = [0, 1, 2].map(k => [at(2, 2), at(W - 3, 2), at(2, H - 3), at(W - 3, H - 3)].map(i => d[i + k]).sort((a, b) => a - b)[2]);
+  const inked = (x, y) => { const i = at(x, y); return Math.abs(d[i] - corner[0]) + Math.abs(d[i + 1] - corner[1]) + Math.abs(d[i + 2] - corner[2]) > 60; };
+  const row = y => { let n = 0; for (let x = 0; x < W; x++) if (inked(x, y) && ++n > 2) return true; return false; };
+  const col = x => { let n = 0; for (let y = 0; y < H; y++) if (inked(x, y) && ++n > 2) return true; return false; };
+  // Never take more than a tenth from any side, and always leave a sliver of margin
+  const scan = (size, test) => { const most = Math.floor(size * .1); let k = 0; while (k < most && !test(k)) k++; return Math.max(0, k / size - .011); };
+  const l = scan(W, col), r = scan(W, k => col(W - 1 - k)), t = scan(H, row), b = scan(H, k => row(H - 1 - k));
+  return {x: Math.round(l * pic.w), y: Math.round(t * pic.h), w: Math.round((1 - l - r) * pic.w), h: Math.round((1 - t - b) * pic.h)};
+}
+async function picture(pic) {
+  const m = await (pic.cut ??= margins(pic).catch(() => ({x: 0, y: 0, w: pic.w, h: pic.h})));
+  return {getViewport: ({scale}) => ({width: m.w * scale, height: m.h * scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: createImageBitmap(pic.blob).then(im => {
+    g.imageSmoothingQuality = "high"; g.drawImage(im, m.x, m.y, m.w, m.h, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
+  })})};
+}
 async function openDoc(data, daily) {
   if (new TextDecoder().decode(new Uint8Array(data, 0, 4)) === "PWF1") { const l = live(); l.push(new Uint8Array(data)); return l; }
   const pics = daily && window.createImageBitmap ? photos(data) : null;
@@ -608,7 +627,7 @@ function layout() {
   const set = (k, v) => $("reader").style.setProperty(k, v), bar = 44;
   set("--lift", "0px");
   const H = view.clientHeight, foot = parseFloat(getComputedStyle($("nav")).paddingBottom) || 8, page = view.clientWidth * canvas.height / canvas.width;
-  const free = H - pad() - bar - page - foot - 15, thumb = clamp(free, 54, 190);
+  const free = H - pad() - bar - page - foot - 15, thumb = clamp(free, 48, 62);
   set("--lift", bar + Math.max(0, free - thumb) / 2 + "px"); set("--th", Math.round(thumb) + "px");
 }
 // Toolbars stay while the whole page is showing. Zoomed in, they get out of the way until you tap
@@ -640,13 +659,15 @@ $("back").onclick = () => {
 let turn = null;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function begin(to, low = true) {
-  const under = snaps.get(to);
+  let under = snaps.get(to);
   if (turn || !under || to < 1 || to > doc.numPages) return false;
   const W = canvas.clientWidth, H = canvas.clientHeight, s = Math.min(2, devicePixelRatio);
   const sheet = make("canvas", "turn"), now = make("canvas");
   sheet.width = now.width = W * s; sheet.height = now.height = H * s;
   Object.assign(sheet.style, {top: pad() + "px", width: W + "px", height: H + "px"});
   now.getContext("2d").drawImage(canvas, 0, 0, now.width, now.height);
+  const sheetTo = make("canvas"); sheetTo.width = now.width; sheetTo.height = now.height;
+  { const u = sheetTo.getContext("2d"); u.fillStyle = "#fff"; u.fillRect(0, 0, sheetTo.width, sheetTo.height); u.drawImage(under, 0, 0, sheetTo.width, sheetTo.width * under.height / under.width); under = sheetTo; }
   const ahead = to > n, ctx = sheet.getContext("2d");
   ctx.scale(s, s);
   turn = {to, ahead, W, H, sheet, ctx, dy: 0, cy: low ? H : 0, t: ahead ? 0 : 1,
@@ -753,7 +774,7 @@ async function buildStrip() {
 async function thumb(from, b) {
   if (from !== doc) return;
   await ready;
-  const c = await draw(await from.getPage(+b.dataset.page), a => 340 / a.height);
+  const c = await draw(await from.getPage(+b.dataset.page), a => 190 / a.height);
   b.style.aspectRatio = c.width / c.height;
   b.replaceChildren(c);
 }
