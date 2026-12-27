@@ -12,7 +12,7 @@
 <script src="/vendor/pdf.min.js"></script>
 <style>
 /* Follows Apple's iOS conventions: system font and colours, large title, grouped cards, sheets */
-:root{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 16' width='340' height='16' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 10 C5 5 13 5 20 3.500 C40 0 62 2 84 3 S126 1 150 1.500 S196 4 222 2.500 S272 0 296 2 C314 3 332 4 340 10 C332 9 327 13 319 13 S309 9 300 9 S286 11 277 11 S262 8 250 8 S238 15 229 15 S219 9 208 9 S184 11 172 10 S154 8 143 8 S131 13 122 13 S111 8 98 8 S78 10 68 10 S56 15 47 15 S37 9 27 9 S8 12 0 10Z'/%3E%3C/svg%3E");color-scheme:light dark;--sky:#10284d;--bg:light-dark(#e3ecf5,#0b1422);--card:light-dark(#fff,#1a2636);--sheet:light-dark(#f2f2f7,#1c1c1e);--raised:light-dark(#fff,#2c2c2e);
+:root{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 18' width='340' height='16' preserveAspectRatio='none'%3E%3Cpath fill='%238fb0d2' opacity='.55' transform='translate%280 1.6%29' d='M0 10 C5 5 13 5 20 3.500 C40 0 62 2 84 3 S126 1 150 1.500 S196 4 222 2.500 S272 0 296 2 C314 3 332 4 340 10 C332 9 327 13 319 13 S309 9 300 9 S286 11 277 11 S262 8 250 8 S238 15 229 15 S219 9 208 9 S184 11 172 10 S154 8 143 8 S131 13 122 13 S111 8 98 8 S78 10 68 10 S56 15 47 15 S37 9 27 9 S8 12 0 10Z'/%3E%3Cpath fill='%23fff' d='M0 10 C5 5 13 5 20 3.500 C40 0 62 2 84 3 S126 1 150 1.500 S196 4 222 2.500 S272 0 296 2 C314 3 332 4 340 10 C332 9 327 13 319 13 S309 9 300 9 S286 11 277 11 S262 8 250 8 S238 15 229 15 S219 9 208 9 S184 11 172 10 S154 8 143 8 S131 13 122 13 S111 8 98 8 S78 10 68 10 S56 15 47 15 S37 9 27 9 S8 12 0 10Z'/%3E%3C/svg%3E");color-scheme:light dark;--sky:#10284d;--bg:light-dark(#e3ecf5,#0b1422);--card:light-dark(#fff,#1a2636);--sheet:light-dark(#f2f2f7,#1c1c1e);--raised:light-dark(#fff,#2c2c2e);
   --label:light-dark(#000,#fff);--second:light-dark(#3c3c4399,#ebebf599);--sep:light-dark(#3c3c4333,#54545899);--fill:light-dark(#7878801f,#7676803d);--tint:light-dark(#1b7f50,#3fbf83);--tinttext:light-dark(#156b43,#5fd39b);--bar:light-dark(#f9f9fbd9,#1d1d1fd9);--thumb:light-dark(#fff,#636366)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -31,21 +31,25 @@ h1,h2,p{margin:0}
 .seg button::after{content:"";position:absolute;inset:-8px 0}
 .seg [aria-pressed=true]{font-weight:600}
 
-@media(prefers-color-scheme:dark){:root{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 16' width='340' height='16' preserveAspectRatio='none'%3E%3Cpath fill='%23c9d9ea' d='M0 10 C5 5 13 5 20 3.500 C40 0 62 2 84 3 S126 1 150 1.500 S196 4 222 2.500 S272 0 296 2 C314 3 332 4 340 10 C332 9 327 13 319 13 S309 9 300 9 S286 11 277 11 S262 8 250 8 S238 15 229 15 S219 9 208 9 S184 11 172 10 S154 8 143 8 S131 13 122 13 S111 8 98 8 S78 10 68 10 S56 15 47 15 S37 9 27 9 S8 12 0 10Z'/%3E%3C/svg%3E")}}
+@media(prefers-color-scheme:dark){:root{--cap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 18' width='340' height='16' preserveAspectRatio='none'%3E%3Cpath fill='%23050b14' opacity='.55' transform='translate%280 1.6%29' d='M0 10 C5 5 13 5 20 3.500 C40 0 62 2 84 3 S126 1 150 1.500 S196 4 222 2.500 S272 0 296 2 C314 3 332 4 340 10 C332 9 327 13 319 13 S309 9 300 9 S286 11 277 11 S262 8 250 8 S238 15 229 15 S219 9 208 9 S184 11 172 10 S154 8 143 8 S131 13 122 13 S111 8 98 8 S78 10 68 10 S56 15 47 15 S37 9 27 9 S8 12 0 10Z'/%3E%3Cpath fill='%23c9d9ea' d='M0 10 C5 5 13 5 20 3.500 C40 0 62 2 84 3 S126 1 150 1.500 S196 4 222 2.500 S272 0 296 2 C314 3 332 4 340 10 C332 9 327 13 319 13 S309 9 300 9 S286 11 277 11 S262 8 250 8 S238 15 229 15 S219 9 208 9 S184 11 172 10 S154 8 143 8 S131 13 122 13 S111 8 98 8 S78 10 68 10 S56 15 47 15 S37 9 27 9 S8 12 0 10Z'/%3E%3C/svg%3E")}}
 
 /* Home */
 /* Winter: a snowy evening above the papers, and a little snow settled on each card */
 #home{position:relative;min-height:100vh;min-height:100dvh;padding:calc(40px + env(safe-area-inset-top)) max(16px,calc(50% - 284px)) calc(34px + env(safe-area-inset-bottom));background:var(--bg)}
 #scene{position:absolute;inset:0 0 auto;height:calc(196px + env(safe-area-inset-top));overflow:hidden;background:linear-gradient(var(--sky),#2f5c92 62%,#7ea6cc);pointer-events:none}
-#scene svg,#scene canvas{position:absolute;left:0;bottom:0;width:100%;height:200px;stroke:none}
-#scene canvas{top:0;height:calc(100% - 24px)}
+#scene svg{position:absolute;left:0;bottom:0;width:100%;height:200px;stroke:none}
+#snow{position:absolute;inset:0 0 24px;overflow:hidden}
+#snow i{position:absolute;inset:-220px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='%23fff'%3E%3Ccircle cx='145' cy='203' r='0.9' opacity='0.59'/%3E%3Ccircle cx='153' cy='41' r='0.9' opacity='0.60'/%3E%3Ccircle cx='206' cy='21' r='1.0' opacity='0.56'/%3E%3Ccircle cx='210' cy='152' r='0.7' opacity='0.51'/%3E%3Ccircle cx='250' cy='144' r='1.1' opacity='0.62'/%3E%3Ccircle cx='5' cy='116' r='0.8' opacity='0.51'/%3E%3Ccircle cx='63' cy='7' r='0.8' opacity='0.59'/%3E%3Ccircle cx='218' cy='114' r='0.9' opacity='0.63'/%3E%3Ccircle cx='172' cy='101' r='0.9' opacity='0.56'/%3E%3C/svg%3E");animation:snow 26s linear infinite;will-change:transform}
+#snow i:nth-child(2){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='%23fff'%3E%3Ccircle cx='257' cy='184' r='1.9' opacity='0.79'/%3E%3Ccircle cx='60' cy='64' r='1.4' opacity='0.66'/%3E%3Ccircle cx='104' cy='185' r='1.7' opacity='0.73'/%3E%3Ccircle cx='219' cy='2' r='1.9' opacity='0.69'/%3E%3Ccircle cx='122' cy='214' r='1.8' opacity='0.73'/%3E%3Ccircle cx='163' cy='171' r='1.3' opacity='0.70'/%3E%3C/svg%3E");background-position:90px 0;animation-duration:17s}
+#snow i:nth-child(3){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='%23fff'%3E%3Ccircle cx='87' cy='210' r='2.2' opacity='0.90'/%3E%3Ccircle cx='65' cy='24' r='2.2' opacity='0.76'/%3E%3Ccircle cx='48' cy='123' r='2.8' opacity='0.84'/%3E%3C/svg%3E");background-position:-60px 0;animation-duration:11s}
+@keyframes snow{to{transform:translate3d(0,220px,0)}}
 #scene .ground{fill:var(--bg)}#scene .far{fill:light-dark(#b4cbe2,#27405f)}#scene .mid{fill:light-dark(#cddded,#1a2d47)}
-#scene #wire{overflow:visible;top:env(safe-area-inset-top);bottom:auto;height:36px}
-#wire>path{fill:none;stroke:#0a1a33;stroke-width:1.5}
-#wire g{animation:glow 3.2s ease-in-out infinite alternate}#wire g:nth-of-type(2n){animation-delay:-1.6s}
-@keyframes glow{from{opacity:1}to{opacity:.45}}
+#scene .wire{overflow:visible;top:env(safe-area-inset-top);bottom:auto;height:36px}
+.wire>path{fill:none;stroke:#0a1a33;stroke-width:1.5}
+.lit{animation:glow 3.2s ease-in-out infinite alternate;will-change:opacity}.two{animation-delay:-3.2s}
+@keyframes glow{from{opacity:1}to{opacity:.1}}
 .story{position:relative}
-.story::before{content:"";position:absolute;inset:-6px 5px auto;height:15px;background:var(--cap) 0/100% 100% no-repeat;filter:drop-shadow(0 1.5px 1px light-dark(#6d93ba80,#0006));pointer-events:none}
+.story::before{content:"";position:absolute;inset:-6px 5px auto;height:17px;background:var(--cap) 0/100% 100% no-repeat;pointer-events:none}
 .story:nth-child(2n)::before{transform:scaleX(-1)}
 #home>header{position:relative;color:#fff;margin-bottom:80px;display:grid;grid-template-columns:1fr auto;align-items:end;padding:0 4px}
 #date{color:#dbe8f6;font-size:15px}
@@ -165,7 +169,7 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
 </head>
 <body>
 <main id="home">
-  <div id="scene" aria-hidden="true"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><g fill="#fff" opacity=".85"><circle cx="248" cy="70" r="1.1"/><circle cx="372" cy="70" r="1.1"/><circle cx="17" cy="47" r="0.6"/><circle cx="258" cy="84" r="0.6"/><circle cx="150" cy="81" r="0.8"/><circle cx="217" cy="56" r="0.6"/><circle cx="290" cy="42" r="0.6"/><circle cx="362" cy="72" r="0.6"/><circle cx="302" cy="14" r="1.1"/><circle cx="246" cy="19" r="0.6"/><circle cx="383" cy="8" r="0.6"/><circle cx="379" cy="22" r="0.6"/><circle cx="118" cy="89" r="1.1"/><circle cx="346" cy="61" r="0.6"/><circle cx="371" cy="66" r="0.8"/><circle cx="122" cy="38" r="0.6"/><circle cx="369" cy="30" r="0.8"/><circle cx="123" cy="59" r="0.6"/><circle cx="237" cy="67" r="0.6"/><circle cx="126" cy="77" r="0.8"/><circle cx="276" cy="24" r="0.8"/><circle cx="279" cy="13" r="0.6"/><circle cx="374" cy="38" r="0.8"/><circle cx="13" cy="74" r="0.8"/><circle cx="152" cy="79" r="0.8"/><circle cx="24" cy="23" r="0.6"/><circle cx="52" cy="29" r="0.8"/><circle cx="140" cy="38" r="1.1"/><circle cx="103" cy="47" r="1.1"/><circle cx="296" cy="75" r="0.8"/><circle cx="20" cy="87" r="0.6"/><circle cx="87" cy="51" r="0.8"/><circle cx="362" cy="37" r="1.1"/><circle cx="218" cy="34" r="0.8"/></g><circle cx="244" cy="58" r="34" fill="#fff" opacity=".08"/><circle cx="244" cy="58" r="17" fill="#fdf6dc"/><path class="far" d="M0 142 Q46 108 96 134 T196 122 T300 128 T400 112 V200H0Z"/><path fill="#3a2a22" d="M20.9 136.4h2.1v4.2h-2.1z"/><path fill="#2b5c58" d="M22.0 124.4 L29.8 137.0 Q22.0 138.5 14.2 137.0Z"/><path fill="#f3f8fd" d="M22.0 123.8 L25.9 130.7 q-1.3 1.1 -2.5 -0.4 q-1.3 1.8 -2.8 0 q-1.2 1.3 -2.5 0.4Z"/><path fill="#2b5c58" d="M22.0 117.2 L27.9 129.8 Q22.0 131.3 16.1 129.8Z"/><path fill="#f3f8fd" d="M22.0 116.6 L25.0 123.5 q-1.0 1.1 -1.9 -0.4 q-1.0 1.8 -2.1 0 q-0.9 1.3 -1.9 0.4Z"/><path fill="#2b5c58" d="M22.0 110.0 L26.1 122.6 Q22.0 124.1 17.9 122.6Z"/><path fill="#f3f8fd" d="M22.0 109.4 L24.0 116.3 q-0.7 1.1 -1.3 -0.4 q-0.7 1.8 -1.5 0 q-0.6 1.3 -1.3 0.4Z"/><path fill="#3a2a22" d="M37.2 133.1h1.7v3.4h-1.7z"/><path fill="#2b5c58" d="M38.0 123.5 L44.2 133.6 Q38.0 134.8 31.8 133.6Z"/><path fill="#f3f8fd" d="M38.0 122.9 L41.1 128.6 q-1.1 0.8 -2.0 -0.3 q-1.1 1.4 -2.2 0 q-1.0 1.1 -2.0 0.3Z"/><path fill="#2b5c58" d="M38.0 117.8 L42.7 127.8 Q38.0 129.0 33.3 127.8Z"/><path fill="#f3f8fd" d="M38.0 117.2 L40.4 122.8 q-0.8 0.8 -1.5 -0.3 q-0.8 1.4 -1.7 0 q-0.8 1.1 -1.5 0.3Z"/><path fill="#2b5c58" d="M38.0 112.0 L41.2 122.1 Q38.0 123.3 34.8 122.1Z"/><path fill="#f3f8fd" d="M38.0 111.4 L39.6 117.0 q-0.6 0.8 -1.0 -0.3 q-0.6 1.4 -1.2 0 q-0.5 1.1 -1.0 0.3Z"/><path fill="#3a2a22" d="M111.0 136.6h2.0v3.9h-2.0z"/><path fill="#2b5c58" d="M112.0 125.4 L119.3 137.2 Q112.0 138.6 104.7 137.2Z"/><path fill="#f3f8fd" d="M112.0 124.8 L115.6 131.3 q-1.2 1.0 -2.3 -0.3 q-1.2 1.7 -2.6 0 q-1.2 1.3 -2.3 0.3Z"/><path fill="#2b5c58" d="M112.0 118.7 L117.5 130.5 Q112.0 131.9 106.5 130.5Z"/><path fill="#f3f8fd" d="M112.0 118.1 L114.8 124.6 q-0.9 1.0 -1.8 -0.3 q-0.9 1.7 -2.0 0 q-0.9 1.3 -1.8 0.3Z"/><path fill="#2b5c58" d="M112.0 112.0 L115.8 123.8 Q112.0 125.2 108.2 123.8Z"/><path fill="#f3f8fd" d="M112.0 111.4 L113.9 117.9 q-0.6 1.0 -1.2 -0.3 q-0.6 1.7 -1.4 0 q-0.6 1.3 -1.2 0.3Z"/><path fill="#3a2a22" d="M169.1 128.9h1.8v3.6h-1.8z"/><path fill="#2b5c58" d="M170.0 118.5 L176.8 129.4 Q170.0 130.7 163.2 129.4Z"/><path fill="#f3f8fd" d="M170.0 117.9 L173.4 123.9 q-1.1 0.9 -2.2 -0.3 q-1.1 1.6 -2.4 0 q-1.1 1.2 -2.2 0.3Z"/><path fill="#2b5c58" d="M170.0 112.2 L175.1 123.2 Q170.0 124.5 164.9 123.2Z"/><path fill="#f3f8fd" d="M170.0 111.6 L172.6 117.7 q-0.9 0.9 -1.6 -0.3 q-0.9 1.6 -1.8 0 q-0.8 1.2 -1.6 0.3Z"/><path fill="#2b5c58" d="M170.0 106.0 L173.5 116.9 Q170.0 118.2 166.5 116.9Z"/><path fill="#f3f8fd" d="M170.0 105.4 L171.8 111.5 q-0.6 0.9 -1.1 -0.3 q-0.6 1.6 -1.3 0 q-0.6 1.2 -1.1 0.3Z"/><path fill="#3a2a22" d="M184.8 125.9h2.4v4.8h-2.4z"/><path fill="#2b5c58" d="M186.0 112.3 L194.8 126.6 Q186.0 128.3 177.2 126.6Z"/><path fill="#f3f8fd" d="M186.0 111.7 L190.4 119.5 q-1.5 1.2 -2.8 -0.4 q-1.5 2.0 -3.2 0 q-1.4 1.5 -2.8 0.4Z"/><path fill="#2b5c58" d="M186.0 104.2 L192.7 118.4 Q186.0 120.1 179.3 118.4Z"/><path fill="#f3f8fd" d="M186.0 103.6 L189.4 111.3 q-1.1 1.2 -2.1 -0.4 q-1.1 2.0 -2.4 0 q-1.1 1.5 -2.1 0.4Z"/><path fill="#2b5c58" d="M186.0 96.0 L190.6 110.3 Q186.0 112.0 181.4 110.3Z"/><path fill="#f3f8fd" d="M186.0 95.4 L188.3 103.1 q-0.8 1.2 -1.5 -0.4 q-0.8 2.0 -1.7 0 q-0.7 1.5 -1.5 0.4Z"/><path fill="#3a2a22" d="M213.2 129.1h1.7v3.4h-1.7z"/><path fill="#2b5c58" d="M214.0 119.5 L220.2 129.6 Q214.0 130.8 207.8 129.6Z"/><path fill="#f3f8fd" d="M214.0 118.9 L217.1 124.6 q-1.1 0.8 -2.0 -0.3 q-1.1 1.4 -2.2 0 q-1.0 1.1 -2.0 0.3Z"/><path fill="#2b5c58" d="M214.0 113.8 L218.7 123.8 Q214.0 125.0 209.3 123.8Z"/><path fill="#f3f8fd" d="M214.0 113.2 L216.4 118.8 q-0.8 0.8 -1.5 -0.3 q-0.8 1.4 -1.7 0 q-0.8 1.1 -1.5 0.3Z"/><path fill="#2b5c58" d="M214.0 108.0 L217.2 118.1 Q214.0 119.3 210.8 118.1Z"/><path fill="#f3f8fd" d="M214.0 107.4 L215.6 113.0 q-0.6 0.8 -1.0 -0.3 q-0.6 1.4 -1.2 0 q-0.5 1.1 -1.0 0.3Z"/><path fill="#3a2a22" d="M370.9 122.4h2.1v4.2h-2.1z"/><path fill="#2b5c58" d="M372.0 110.4 L379.8 123.0 Q372.0 124.5 364.2 123.0Z"/><path fill="#f3f8fd" d="M372.0 109.8 L375.9 116.7 q-1.3 1.1 -2.5 -0.4 q-1.3 1.8 -2.8 0 q-1.2 1.3 -2.5 0.4Z"/><path fill="#2b5c58" d="M372.0 103.2 L377.9 115.8 Q372.0 117.3 366.1 115.8Z"/><path fill="#f3f8fd" d="M372.0 102.6 L375.0 109.5 q-1.0 1.1 -1.9 -0.4 q-1.0 1.8 -2.1 0 q-0.9 1.3 -1.9 0.4Z"/><path fill="#2b5c58" d="M372.0 96.0 L376.1 108.6 Q372.0 110.1 367.9 108.6Z"/><path fill="#f3f8fd" d="M372.0 95.4 L374.0 102.3 q-0.7 1.1 -1.3 -0.4 q-0.7 1.8 -1.5 0 q-0.6 1.3 -1.3 0.4Z"/><path fill="#3a2a22" d="M389.2 121.1h1.7v3.4h-1.7z"/><path fill="#2b5c58" d="M390.0 111.5 L396.2 121.6 Q390.0 122.8 383.8 121.6Z"/><path fill="#f3f8fd" d="M390.0 110.9 L393.1 116.6 q-1.1 0.8 -2.0 -0.3 q-1.1 1.4 -2.2 0 q-1.0 1.1 -2.0 0.3Z"/><path fill="#2b5c58" d="M390.0 105.8 L394.7 115.8 Q390.0 117.0 385.3 115.8Z"/><path fill="#f3f8fd" d="M390.0 105.2 L392.4 110.8 q-0.8 0.8 -1.5 -0.3 q-0.8 1.4 -1.7 0 q-0.8 1.1 -1.5 0.3Z"/><path fill="#2b5c58" d="M390.0 100.0 L393.2 110.1 Q390.0 111.3 386.8 110.1Z"/><path fill="#f3f8fd" d="M390.0 99.4 L391.6 105.0 q-0.6 0.8 -1.0 -0.3 q-0.6 1.4 -1.2 0 q-0.5 1.1 -1.0 0.3Z"/><path class="mid" d="M0 160 Q70 134 150 156 T290 162 T400 146 V200H0Z"/><g transform="translate(262 128)"><path fill="#e8f1fa" opacity=".5" d="M41 -10 q-7 -8 0 -15 t2 -15 q9 8 2 16 t0 14z"/><path fill="#5a3527" d="M38 -10h8v16h-8z"/><path fill="#f3f8fd" d="M36.500 -12h11v4h-11z"/><path fill="#7b4a33" d="M6 14h46v24H6z"/><path fill="#6a3e2a" d="M6 20h46v1.500H6zM6 27h46v1.500H6zM6 34h46v1.500H6z"/><path fill="#f7fbff" d="M29 -10 L58 14 q-4 5 -8 1 q-4 5 -8 1 q-5 5 -9 1 q-4 4 -9 0 q-4 4 -8 0 q-4 4 -8 -1 q-5 3 -8 -2Z"/><path fill="#ffd773" d="M12 21h10v9H12zM38 21h9v9h-9z"/><path stroke="#6a3e2a" stroke-width="1.200" d="M17 21v9M12 25.500h10M42.500 21v9M38 25.500h9"/><path fill="#a02733" d="M26 21h8v17h-8z"/><circle cx="30" cy="26" r="2.600" fill="none" stroke="#3f9463" stroke-width="1.600"/></g><path fill="#3a2a22" d="M11.8 168.6h4.3v8.7h-4.3z"/><path fill="#12402f" d="M14.0 143.8 L30.1 169.8 Q14.0 172.9 -2.1 169.8Z"/><path fill="#f3f8fd" d="M14.0 143.2 L22.1 156.8 q-2.7 2.2 -5.2 -0.7 q-2.7 3.7 -5.8 0 q-2.6 2.8 -5.2 0.7Z"/><path fill="#12402f" d="M14.0 128.9 L26.3 154.9 Q14.0 158.0 1.7 154.9Z"/><path fill="#f3f8fd" d="M14.0 128.3 L20.1 141.9 q-2.1 2.2 -3.9 -0.7 q-2.1 3.7 -4.4 0 q-2.0 2.8 -3.9 0.7Z"/><path fill="#12402f" d="M14.0 114.0 L22.4 140.0 Q14.0 143.1 5.6 140.0Z"/><path fill="#f3f8fd" d="M14.0 113.4 L18.2 127.0 q-1.4 2.2 -2.7 -0.7 q-1.4 3.7 -3.0 0 q-1.3 2.8 -2.7 0.7Z"/><path fill="#3a2a22" d="M44.5 172.7h3.1v6.2h-3.1z"/><path fill="#12402f" d="M46.0 155.1 L57.4 173.6 Q46.0 175.8 34.6 173.6Z"/><path fill="#f3f8fd" d="M46.0 154.5 L51.7 164.4 q-1.9 1.5 -3.7 -0.5 q-1.9 2.6 -4.1 0 q-1.8 2.0 -3.7 0.5Z"/><path fill="#12402f" d="M46.0 144.6 L54.7 163.0 Q46.0 165.2 37.3 163.0Z"/><path fill="#f3f8fd" d="M46.0 144.0 L50.3 153.8 q-1.5 1.5 -2.8 -0.5 q-1.5 2.6 -3.1 0 q-1.4 2.0 -2.8 0.5Z"/><path fill="#12402f" d="M46.0 134.0 L51.9 152.5 Q46.0 154.7 40.1 152.5Z"/><path fill="#f3f8fd" d="M46.0 133.4 L49.0 143.2 q-1.0 1.5 -1.9 -0.5 q-1.0 2.6 -2.1 0 q-1.0 2.0 -1.9 0.5Z"/><path fill="#3a2a22" d="M82.8 167.9h2.4v4.8h-2.4z"/><path fill="#12402f" d="M84.0 154.3 L92.8 168.6 Q84.0 170.3 75.2 168.6Z"/><path fill="#f3f8fd" d="M84.0 153.7 L88.4 161.5 q-1.5 1.2 -2.8 -0.4 q-1.5 2.0 -3.2 0 q-1.4 1.5 -2.8 0.4Z"/><path fill="#12402f" d="M84.0 146.2 L90.7 160.4 Q84.0 162.1 77.3 160.4Z"/><path fill="#f3f8fd" d="M84.0 145.6 L87.4 153.3 q-1.1 1.2 -2.1 -0.4 q-1.1 2.0 -2.4 0 q-1.1 1.5 -2.1 0.4Z"/><path fill="#12402f" d="M84.0 138.0 L88.6 152.3 Q84.0 154.0 79.4 152.3Z"/><path fill="#f3f8fd" d="M84.0 137.4 L86.3 145.1 q-0.8 1.2 -1.5 -0.4 q-0.8 2.0 -1.7 0 q-0.7 1.5 -1.5 0.4Z"/><path fill="#3a2a22" d="M236.6 173.2h2.8v5.6h-2.8z"/><path fill="#12402f" d="M238.0 157.2 L248.4 174.0 Q238.0 176.0 227.6 174.0Z"/><path fill="#f3f8fd" d="M238.0 156.6 L243.2 165.6 q-1.8 1.4 -3.3 -0.5 q-1.8 2.4 -3.7 0 q-1.7 1.8 -3.3 0.5Z"/><path fill="#12402f" d="M238.0 147.6 L245.9 164.4 Q238.0 166.4 230.1 164.4Z"/><path fill="#f3f8fd" d="M238.0 147.0 L242.0 156.0 q-1.3 1.4 -2.5 -0.5 q-1.3 2.4 -2.8 0 q-1.3 1.8 -2.5 0.5Z"/><path fill="#12402f" d="M238.0 138.0 L243.4 154.8 Q238.0 156.8 232.6 154.8Z"/><path fill="#f3f8fd" d="M238.0 137.4 L240.7 146.4 q-0.9 1.4 -1.7 -0.5 q-0.9 2.4 -1.9 0 q-0.9 1.8 -1.7 0.5Z"/><path fill="#3a2a22" d="M340.2 169.8h3.6v7.3h-3.6z"/><path fill="#12402f" d="M342.0 149.0 L355.5 170.8 Q342.0 173.4 328.5 170.8Z"/><path fill="#f3f8fd" d="M342.0 148.4 L348.8 159.9 q-2.3 1.8 -4.3 -0.6 q-2.3 3.1 -4.9 0 q-2.2 2.3 -4.3 0.6Z"/><path fill="#12402f" d="M342.0 136.5 L352.3 158.3 Q342.0 160.9 331.7 158.3Z"/><path fill="#f3f8fd" d="M342.0 135.9 L347.1 147.4 q-1.7 1.8 -3.3 -0.6 q-1.7 3.1 -3.7 0 q-1.6 2.3 -3.3 0.6Z"/><path fill="#12402f" d="M342.0 124.0 L349.0 145.8 Q342.0 148.4 335.0 145.8Z"/><path fill="#f3f8fd" d="M342.0 123.4 L345.5 134.9 q-1.2 1.8 -2.2 -0.6 q-1.2 3.1 -2.5 0 q-1.1 2.3 -2.2 0.6Z"/><path fill="#3a2a22" d="M365.6 171.8h4.8v9.5h-4.8z"/><path fill="#12402f" d="M368.0 144.6 L385.7 173.2 Q368.0 176.6 350.3 173.2Z"/><path fill="#f3f8fd" d="M368.0 144.0 L376.8 158.9 q-3.0 2.4 -5.7 -0.8 q-3.0 4.1 -6.4 0 q-2.8 3.1 -5.7 0.8Z"/><path fill="#12402f" d="M368.0 128.3 L381.4 156.9 Q368.0 160.3 354.6 156.9Z"/><path fill="#f3f8fd" d="M368.0 127.7 L374.7 142.6 q-2.3 2.4 -4.3 -0.8 q-2.3 4.1 -4.8 0 q-2.1 3.1 -4.3 0.8Z"/><path fill="#12402f" d="M368.0 112.0 L377.2 140.6 Q368.0 144.0 358.8 140.6Z"/><path fill="#f3f8fd" d="M368.0 111.4 L372.6 126.3 q-1.6 2.4 -2.9 -0.8 q-1.6 4.1 -3.3 0 q-1.5 3.1 -2.9 0.8Z"/><path fill="#3a2a22" d="M392.4 172.5h3.2v6.4h-3.2z"/><path fill="#12402f" d="M394.0 154.1 L406.0 173.4 Q394.0 175.7 382.0 173.4Z"/><path fill="#f3f8fd" d="M394.0 153.5 L400.0 163.7 q-2.0 1.6 -3.8 -0.6 q-2.0 2.8 -4.3 0 q-1.9 2.1 -3.8 0.6Z"/><path fill="#12402f" d="M394.0 143.0 L403.1 162.4 Q394.0 164.7 384.9 162.4Z"/><path fill="#f3f8fd" d="M394.0 142.4 L398.5 152.7 q-1.5 1.6 -2.9 -0.6 q-1.5 2.8 -3.3 0 q-1.5 2.1 -2.9 0.6Z"/><path fill="#12402f" d="M394.0 132.0 L400.2 151.3 Q394.0 153.6 387.8 151.3Z"/><path fill="#f3f8fd" d="M394.0 131.4 L397.1 141.7 q-1.1 1.6 -2.0 -0.6 q-1.1 2.8 -2.2 0 q-1.0 2.1 -2.0 0.6Z"/><path class="ground" d="M0 178 Q60 162 130 174 T270 176 T400 168 V201H0Z"/></svg><canvas id="snow"></canvas><svg id="wire" viewBox="0 0 400 36" preserveAspectRatio="xMidYMin slice"><path d="M0 4 Q100 40 200 4 Q300 40 400 4"/><g fill="#ff5d5d"><circle cx="15.4" cy="17.1" r="9" opacity=".2"/><path d="M15.4 24.1 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M13.2 10.1h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="46.2" cy="24.8" r="9" opacity=".2"/><path d="M46.2 31.8 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M44.0 17.8h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="76.9" cy="29.0" r="9" opacity=".2"/><path d="M76.9 36.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M74.7 22.0h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="107.7" cy="29.9" r="9" opacity=".2"/><path d="M107.7 36.9 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M105.5 22.9h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="138.5" cy="27.3" r="9" opacity=".2"/><path d="M138.5 34.3 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M136.3 20.3h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="169.2" cy="21.4" r="9" opacity=".2"/><path d="M169.2 28.4 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M167.0 14.4h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="200.0" cy="12.0" r="9" opacity=".2"/><path d="M200.0 19.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M197.8 5.0h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="230.8" cy="21.4" r="9" opacity=".2"/><path d="M230.8 28.4 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M228.6 14.4h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="261.5" cy="27.3" r="9" opacity=".2"/><path d="M261.5 34.3 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M259.3 20.3h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="292.3" cy="29.9" r="9" opacity=".2"/><path d="M292.3 36.9 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M290.1 22.9h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="323.1" cy="29.0" r="9" opacity=".2"/><path d="M323.1 36.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M320.9 22.0h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="353.8" cy="24.8" r="9" opacity=".2"/><path d="M353.8 31.8 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M351.6 17.8h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="384.6" cy="17.1" r="9" opacity=".2"/><path d="M384.6 24.1 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M382.4 10.1h4.400v4h-4.400z"/></g></svg></div>
+  <div id="scene" aria-hidden="true"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice"><g fill="#fff" opacity=".85"><circle cx="248" cy="70" r="1.1"/><circle cx="372" cy="70" r="1.1"/><circle cx="17" cy="47" r="0.6"/><circle cx="258" cy="84" r="0.6"/><circle cx="150" cy="81" r="0.8"/><circle cx="217" cy="56" r="0.6"/><circle cx="290" cy="42" r="0.6"/><circle cx="362" cy="72" r="0.6"/><circle cx="302" cy="14" r="1.1"/><circle cx="246" cy="19" r="0.6"/><circle cx="383" cy="8" r="0.6"/><circle cx="379" cy="22" r="0.6"/><circle cx="118" cy="89" r="1.1"/><circle cx="346" cy="61" r="0.6"/><circle cx="371" cy="66" r="0.8"/><circle cx="122" cy="38" r="0.6"/><circle cx="369" cy="30" r="0.8"/><circle cx="123" cy="59" r="0.6"/><circle cx="237" cy="67" r="0.6"/><circle cx="126" cy="77" r="0.8"/><circle cx="276" cy="24" r="0.8"/><circle cx="279" cy="13" r="0.6"/><circle cx="374" cy="38" r="0.8"/><circle cx="13" cy="74" r="0.8"/><circle cx="152" cy="79" r="0.8"/><circle cx="24" cy="23" r="0.6"/><circle cx="52" cy="29" r="0.8"/><circle cx="140" cy="38" r="1.1"/><circle cx="103" cy="47" r="1.1"/><circle cx="296" cy="75" r="0.8"/><circle cx="20" cy="87" r="0.6"/><circle cx="87" cy="51" r="0.8"/><circle cx="362" cy="37" r="1.1"/><circle cx="218" cy="34" r="0.8"/></g><circle cx="244" cy="58" r="34" fill="#fff" opacity=".08"/><circle cx="244" cy="58" r="17" fill="#fdf6dc"/><path class="far" d="M0 142 Q46 108 96 134 T196 122 T300 128 T400 112 V200H0Z"/><path fill="#3a2a22" d="M20.9 136.4h2.1v4.2h-2.1z"/><path fill="#2b5c58" d="M22.0 124.4 L29.8 137.0 Q22.0 138.5 14.2 137.0Z"/><path fill="#f3f8fd" d="M22.0 123.8 L25.9 130.7 q-1.3 1.1 -2.5 -0.4 q-1.3 1.8 -2.8 0 q-1.2 1.3 -2.5 0.4Z"/><path fill="#2b5c58" d="M22.0 117.2 L27.9 129.8 Q22.0 131.3 16.1 129.8Z"/><path fill="#f3f8fd" d="M22.0 116.6 L25.0 123.5 q-1.0 1.1 -1.9 -0.4 q-1.0 1.8 -2.1 0 q-0.9 1.3 -1.9 0.4Z"/><path fill="#2b5c58" d="M22.0 110.0 L26.1 122.6 Q22.0 124.1 17.9 122.6Z"/><path fill="#f3f8fd" d="M22.0 109.4 L24.0 116.3 q-0.7 1.1 -1.3 -0.4 q-0.7 1.8 -1.5 0 q-0.6 1.3 -1.3 0.4Z"/><path fill="#3a2a22" d="M37.2 133.1h1.7v3.4h-1.7z"/><path fill="#2b5c58" d="M38.0 123.5 L44.2 133.6 Q38.0 134.8 31.8 133.6Z"/><path fill="#f3f8fd" d="M38.0 122.9 L41.1 128.6 q-1.1 0.8 -2.0 -0.3 q-1.1 1.4 -2.2 0 q-1.0 1.1 -2.0 0.3Z"/><path fill="#2b5c58" d="M38.0 117.8 L42.7 127.8 Q38.0 129.0 33.3 127.8Z"/><path fill="#f3f8fd" d="M38.0 117.2 L40.4 122.8 q-0.8 0.8 -1.5 -0.3 q-0.8 1.4 -1.7 0 q-0.8 1.1 -1.5 0.3Z"/><path fill="#2b5c58" d="M38.0 112.0 L41.2 122.1 Q38.0 123.3 34.8 122.1Z"/><path fill="#f3f8fd" d="M38.0 111.4 L39.6 117.0 q-0.6 0.8 -1.0 -0.3 q-0.6 1.4 -1.2 0 q-0.5 1.1 -1.0 0.3Z"/><path fill="#3a2a22" d="M111.0 136.6h2.0v3.9h-2.0z"/><path fill="#2b5c58" d="M112.0 125.4 L119.3 137.2 Q112.0 138.6 104.7 137.2Z"/><path fill="#f3f8fd" d="M112.0 124.8 L115.6 131.3 q-1.2 1.0 -2.3 -0.3 q-1.2 1.7 -2.6 0 q-1.2 1.3 -2.3 0.3Z"/><path fill="#2b5c58" d="M112.0 118.7 L117.5 130.5 Q112.0 131.9 106.5 130.5Z"/><path fill="#f3f8fd" d="M112.0 118.1 L114.8 124.6 q-0.9 1.0 -1.8 -0.3 q-0.9 1.7 -2.0 0 q-0.9 1.3 -1.8 0.3Z"/><path fill="#2b5c58" d="M112.0 112.0 L115.8 123.8 Q112.0 125.2 108.2 123.8Z"/><path fill="#f3f8fd" d="M112.0 111.4 L113.9 117.9 q-0.6 1.0 -1.2 -0.3 q-0.6 1.7 -1.4 0 q-0.6 1.3 -1.2 0.3Z"/><path fill="#3a2a22" d="M169.1 128.9h1.8v3.6h-1.8z"/><path fill="#2b5c58" d="M170.0 118.5 L176.8 129.4 Q170.0 130.7 163.2 129.4Z"/><path fill="#f3f8fd" d="M170.0 117.9 L173.4 123.9 q-1.1 0.9 -2.2 -0.3 q-1.1 1.6 -2.4 0 q-1.1 1.2 -2.2 0.3Z"/><path fill="#2b5c58" d="M170.0 112.2 L175.1 123.2 Q170.0 124.5 164.9 123.2Z"/><path fill="#f3f8fd" d="M170.0 111.6 L172.6 117.7 q-0.9 0.9 -1.6 -0.3 q-0.9 1.6 -1.8 0 q-0.8 1.2 -1.6 0.3Z"/><path fill="#2b5c58" d="M170.0 106.0 L173.5 116.9 Q170.0 118.2 166.5 116.9Z"/><path fill="#f3f8fd" d="M170.0 105.4 L171.8 111.5 q-0.6 0.9 -1.1 -0.3 q-0.6 1.6 -1.3 0 q-0.6 1.2 -1.1 0.3Z"/><path fill="#3a2a22" d="M184.8 125.9h2.4v4.8h-2.4z"/><path fill="#2b5c58" d="M186.0 112.3 L194.8 126.6 Q186.0 128.3 177.2 126.6Z"/><path fill="#f3f8fd" d="M186.0 111.7 L190.4 119.5 q-1.5 1.2 -2.8 -0.4 q-1.5 2.0 -3.2 0 q-1.4 1.5 -2.8 0.4Z"/><path fill="#2b5c58" d="M186.0 104.2 L192.7 118.4 Q186.0 120.1 179.3 118.4Z"/><path fill="#f3f8fd" d="M186.0 103.6 L189.4 111.3 q-1.1 1.2 -2.1 -0.4 q-1.1 2.0 -2.4 0 q-1.1 1.5 -2.1 0.4Z"/><path fill="#2b5c58" d="M186.0 96.0 L190.6 110.3 Q186.0 112.0 181.4 110.3Z"/><path fill="#f3f8fd" d="M186.0 95.4 L188.3 103.1 q-0.8 1.2 -1.5 -0.4 q-0.8 2.0 -1.7 0 q-0.7 1.5 -1.5 0.4Z"/><path fill="#3a2a22" d="M213.2 129.1h1.7v3.4h-1.7z"/><path fill="#2b5c58" d="M214.0 119.5 L220.2 129.6 Q214.0 130.8 207.8 129.6Z"/><path fill="#f3f8fd" d="M214.0 118.9 L217.1 124.6 q-1.1 0.8 -2.0 -0.3 q-1.1 1.4 -2.2 0 q-1.0 1.1 -2.0 0.3Z"/><path fill="#2b5c58" d="M214.0 113.8 L218.7 123.8 Q214.0 125.0 209.3 123.8Z"/><path fill="#f3f8fd" d="M214.0 113.2 L216.4 118.8 q-0.8 0.8 -1.5 -0.3 q-0.8 1.4 -1.7 0 q-0.8 1.1 -1.5 0.3Z"/><path fill="#2b5c58" d="M214.0 108.0 L217.2 118.1 Q214.0 119.3 210.8 118.1Z"/><path fill="#f3f8fd" d="M214.0 107.4 L215.6 113.0 q-0.6 0.8 -1.0 -0.3 q-0.6 1.4 -1.2 0 q-0.5 1.1 -1.0 0.3Z"/><path fill="#3a2a22" d="M370.9 122.4h2.1v4.2h-2.1z"/><path fill="#2b5c58" d="M372.0 110.4 L379.8 123.0 Q372.0 124.5 364.2 123.0Z"/><path fill="#f3f8fd" d="M372.0 109.8 L375.9 116.7 q-1.3 1.1 -2.5 -0.4 q-1.3 1.8 -2.8 0 q-1.2 1.3 -2.5 0.4Z"/><path fill="#2b5c58" d="M372.0 103.2 L377.9 115.8 Q372.0 117.3 366.1 115.8Z"/><path fill="#f3f8fd" d="M372.0 102.6 L375.0 109.5 q-1.0 1.1 -1.9 -0.4 q-1.0 1.8 -2.1 0 q-0.9 1.3 -1.9 0.4Z"/><path fill="#2b5c58" d="M372.0 96.0 L376.1 108.6 Q372.0 110.1 367.9 108.6Z"/><path fill="#f3f8fd" d="M372.0 95.4 L374.0 102.3 q-0.7 1.1 -1.3 -0.4 q-0.7 1.8 -1.5 0 q-0.6 1.3 -1.3 0.4Z"/><path fill="#3a2a22" d="M389.2 121.1h1.7v3.4h-1.7z"/><path fill="#2b5c58" d="M390.0 111.5 L396.2 121.6 Q390.0 122.8 383.8 121.6Z"/><path fill="#f3f8fd" d="M390.0 110.9 L393.1 116.6 q-1.1 0.8 -2.0 -0.3 q-1.1 1.4 -2.2 0 q-1.0 1.1 -2.0 0.3Z"/><path fill="#2b5c58" d="M390.0 105.8 L394.7 115.8 Q390.0 117.0 385.3 115.8Z"/><path fill="#f3f8fd" d="M390.0 105.2 L392.4 110.8 q-0.8 0.8 -1.5 -0.3 q-0.8 1.4 -1.7 0 q-0.8 1.1 -1.5 0.3Z"/><path fill="#2b5c58" d="M390.0 100.0 L393.2 110.1 Q390.0 111.3 386.8 110.1Z"/><path fill="#f3f8fd" d="M390.0 99.4 L391.6 105.0 q-0.6 0.8 -1.0 -0.3 q-0.6 1.4 -1.2 0 q-0.5 1.1 -1.0 0.3Z"/><path class="mid" d="M0 160 Q70 134 150 156 T290 162 T400 146 V200H0Z"/><g transform="translate(262 128)"><path fill="#e8f1fa" opacity=".5" d="M41 -10 q-7 -8 0 -15 t2 -15 q9 8 2 16 t0 14z"/><path fill="#5a3527" d="M38 -10h8v16h-8z"/><path fill="#f3f8fd" d="M36.500 -12h11v4h-11z"/><path fill="#7b4a33" d="M6 14h46v24H6z"/><path fill="#6a3e2a" d="M6 20h46v1.500H6zM6 27h46v1.500H6zM6 34h46v1.500H6z"/><path fill="#f7fbff" d="M29 -10 L58 14 q-4 5 -8 1 q-4 5 -8 1 q-5 5 -9 1 q-4 4 -9 0 q-4 4 -8 0 q-4 4 -8 -1 q-5 3 -8 -2Z"/><path fill="#ffd773" d="M12 21h10v9H12zM38 21h9v9h-9z"/><path stroke="#6a3e2a" stroke-width="1.200" d="M17 21v9M12 25.500h10M42.500 21v9M38 25.500h9"/><path fill="#a02733" d="M26 21h8v17h-8z"/><circle cx="30" cy="26" r="2.600" fill="none" stroke="#3f9463" stroke-width="1.600"/></g><path fill="#3a2a22" d="M11.8 168.6h4.3v8.7h-4.3z"/><path fill="#12402f" d="M14.0 143.8 L30.1 169.8 Q14.0 172.9 -2.1 169.8Z"/><path fill="#f3f8fd" d="M14.0 143.2 L22.1 156.8 q-2.7 2.2 -5.2 -0.7 q-2.7 3.7 -5.8 0 q-2.6 2.8 -5.2 0.7Z"/><path fill="#12402f" d="M14.0 128.9 L26.3 154.9 Q14.0 158.0 1.7 154.9Z"/><path fill="#f3f8fd" d="M14.0 128.3 L20.1 141.9 q-2.1 2.2 -3.9 -0.7 q-2.1 3.7 -4.4 0 q-2.0 2.8 -3.9 0.7Z"/><path fill="#12402f" d="M14.0 114.0 L22.4 140.0 Q14.0 143.1 5.6 140.0Z"/><path fill="#f3f8fd" d="M14.0 113.4 L18.2 127.0 q-1.4 2.2 -2.7 -0.7 q-1.4 3.7 -3.0 0 q-1.3 2.8 -2.7 0.7Z"/><path fill="#3a2a22" d="M44.5 172.7h3.1v6.2h-3.1z"/><path fill="#12402f" d="M46.0 155.1 L57.4 173.6 Q46.0 175.8 34.6 173.6Z"/><path fill="#f3f8fd" d="M46.0 154.5 L51.7 164.4 q-1.9 1.5 -3.7 -0.5 q-1.9 2.6 -4.1 0 q-1.8 2.0 -3.7 0.5Z"/><path fill="#12402f" d="M46.0 144.6 L54.7 163.0 Q46.0 165.2 37.3 163.0Z"/><path fill="#f3f8fd" d="M46.0 144.0 L50.3 153.8 q-1.5 1.5 -2.8 -0.5 q-1.5 2.6 -3.1 0 q-1.4 2.0 -2.8 0.5Z"/><path fill="#12402f" d="M46.0 134.0 L51.9 152.5 Q46.0 154.7 40.1 152.5Z"/><path fill="#f3f8fd" d="M46.0 133.4 L49.0 143.2 q-1.0 1.5 -1.9 -0.5 q-1.0 2.6 -2.1 0 q-1.0 2.0 -1.9 0.5Z"/><path fill="#3a2a22" d="M82.8 167.9h2.4v4.8h-2.4z"/><path fill="#12402f" d="M84.0 154.3 L92.8 168.6 Q84.0 170.3 75.2 168.6Z"/><path fill="#f3f8fd" d="M84.0 153.7 L88.4 161.5 q-1.5 1.2 -2.8 -0.4 q-1.5 2.0 -3.2 0 q-1.4 1.5 -2.8 0.4Z"/><path fill="#12402f" d="M84.0 146.2 L90.7 160.4 Q84.0 162.1 77.3 160.4Z"/><path fill="#f3f8fd" d="M84.0 145.6 L87.4 153.3 q-1.1 1.2 -2.1 -0.4 q-1.1 2.0 -2.4 0 q-1.1 1.5 -2.1 0.4Z"/><path fill="#12402f" d="M84.0 138.0 L88.6 152.3 Q84.0 154.0 79.4 152.3Z"/><path fill="#f3f8fd" d="M84.0 137.4 L86.3 145.1 q-0.8 1.2 -1.5 -0.4 q-0.8 2.0 -1.7 0 q-0.7 1.5 -1.5 0.4Z"/><path fill="#3a2a22" d="M236.6 173.2h2.8v5.6h-2.8z"/><path fill="#12402f" d="M238.0 157.2 L248.4 174.0 Q238.0 176.0 227.6 174.0Z"/><path fill="#f3f8fd" d="M238.0 156.6 L243.2 165.6 q-1.8 1.4 -3.3 -0.5 q-1.8 2.4 -3.7 0 q-1.7 1.8 -3.3 0.5Z"/><path fill="#12402f" d="M238.0 147.6 L245.9 164.4 Q238.0 166.4 230.1 164.4Z"/><path fill="#f3f8fd" d="M238.0 147.0 L242.0 156.0 q-1.3 1.4 -2.5 -0.5 q-1.3 2.4 -2.8 0 q-1.3 1.8 -2.5 0.5Z"/><path fill="#12402f" d="M238.0 138.0 L243.4 154.8 Q238.0 156.8 232.6 154.8Z"/><path fill="#f3f8fd" d="M238.0 137.4 L240.7 146.4 q-0.9 1.4 -1.7 -0.5 q-0.9 2.4 -1.9 0 q-0.9 1.8 -1.7 0.5Z"/><path fill="#3a2a22" d="M340.2 169.8h3.6v7.3h-3.6z"/><path fill="#12402f" d="M342.0 149.0 L355.5 170.8 Q342.0 173.4 328.5 170.8Z"/><path fill="#f3f8fd" d="M342.0 148.4 L348.8 159.9 q-2.3 1.8 -4.3 -0.6 q-2.3 3.1 -4.9 0 q-2.2 2.3 -4.3 0.6Z"/><path fill="#12402f" d="M342.0 136.5 L352.3 158.3 Q342.0 160.9 331.7 158.3Z"/><path fill="#f3f8fd" d="M342.0 135.9 L347.1 147.4 q-1.7 1.8 -3.3 -0.6 q-1.7 3.1 -3.7 0 q-1.6 2.3 -3.3 0.6Z"/><path fill="#12402f" d="M342.0 124.0 L349.0 145.8 Q342.0 148.4 335.0 145.8Z"/><path fill="#f3f8fd" d="M342.0 123.4 L345.5 134.9 q-1.2 1.8 -2.2 -0.6 q-1.2 3.1 -2.5 0 q-1.1 2.3 -2.2 0.6Z"/><path fill="#3a2a22" d="M365.6 171.8h4.8v9.5h-4.8z"/><path fill="#12402f" d="M368.0 144.6 L385.7 173.2 Q368.0 176.6 350.3 173.2Z"/><path fill="#f3f8fd" d="M368.0 144.0 L376.8 158.9 q-3.0 2.4 -5.7 -0.8 q-3.0 4.1 -6.4 0 q-2.8 3.1 -5.7 0.8Z"/><path fill="#12402f" d="M368.0 128.3 L381.4 156.9 Q368.0 160.3 354.6 156.9Z"/><path fill="#f3f8fd" d="M368.0 127.7 L374.7 142.6 q-2.3 2.4 -4.3 -0.8 q-2.3 4.1 -4.8 0 q-2.1 3.1 -4.3 0.8Z"/><path fill="#12402f" d="M368.0 112.0 L377.2 140.6 Q368.0 144.0 358.8 140.6Z"/><path fill="#f3f8fd" d="M368.0 111.4 L372.6 126.3 q-1.6 2.4 -2.9 -0.8 q-1.6 4.1 -3.3 0 q-1.5 3.1 -2.9 0.8Z"/><path fill="#3a2a22" d="M392.4 172.5h3.2v6.4h-3.2z"/><path fill="#12402f" d="M394.0 154.1 L406.0 173.4 Q394.0 175.7 382.0 173.4Z"/><path fill="#f3f8fd" d="M394.0 153.5 L400.0 163.7 q-2.0 1.6 -3.8 -0.6 q-2.0 2.8 -4.3 0 q-1.9 2.1 -3.8 0.6Z"/><path fill="#12402f" d="M394.0 143.0 L403.1 162.4 Q394.0 164.7 384.9 162.4Z"/><path fill="#f3f8fd" d="M394.0 142.4 L398.5 152.7 q-1.5 1.6 -2.9 -0.6 q-1.5 2.8 -3.3 0 q-1.5 2.1 -2.9 0.6Z"/><path fill="#12402f" d="M394.0 132.0 L400.2 151.3 Q394.0 153.6 387.8 151.3Z"/><path fill="#f3f8fd" d="M394.0 131.4 L397.1 141.7 q-1.1 1.6 -2.0 -0.6 q-1.1 2.8 -2.2 0 q-1.0 2.1 -2.0 0.6Z"/><path class="ground" d="M0 178 Q60 162 130 174 T270 176 T400 168 V201H0Z"/></svg><div id="snow"><i></i><i></i><i></i></div><svg class="wire" viewBox="0 0 400 36" preserveAspectRatio="xMidYMin slice"><path d="M0 4 Q100 40 200 4 Q300 40 400 4"/><g opacity=".4"><g fill="#ff5d5d"><circle cx="15.4" cy="17.1" r="9" opacity=".2"/><path d="M15.4 24.1 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M13.2 10.1h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="46.2" cy="24.8" r="9" opacity=".2"/><path d="M46.2 31.8 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M44.0 17.8h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="76.9" cy="29.0" r="9" opacity=".2"/><path d="M76.9 36.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M74.7 22.0h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="107.7" cy="29.9" r="9" opacity=".2"/><path d="M107.7 36.9 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M105.5 22.9h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="138.5" cy="27.3" r="9" opacity=".2"/><path d="M138.5 34.3 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M136.3 20.3h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="169.2" cy="21.4" r="9" opacity=".2"/><path d="M169.2 28.4 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M167.0 14.4h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="200.0" cy="12.0" r="9" opacity=".2"/><path d="M200.0 19.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M197.8 5.0h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="230.8" cy="21.4" r="9" opacity=".2"/><path d="M230.8 28.4 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M228.6 14.4h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="261.5" cy="27.3" r="9" opacity=".2"/><path d="M261.5 34.3 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M259.3 20.3h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="292.3" cy="29.9" r="9" opacity=".2"/><path d="M292.3 36.9 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M290.1 22.9h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="323.1" cy="29.0" r="9" opacity=".2"/><path d="M323.1 36.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M320.9 22.0h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="353.8" cy="24.8" r="9" opacity=".2"/><path d="M353.8 31.8 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M351.6 17.8h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="384.6" cy="17.1" r="9" opacity=".2"/><path d="M384.6 24.1 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M382.4 10.1h4.400v4h-4.400z"/></g></g></svg><svg class="wire lit" viewBox="0 0 400 36" preserveAspectRatio="xMidYMin slice"><g fill="#ff5d5d"><circle cx="15.4" cy="17.1" r="9" opacity=".2"/><path d="M15.4 24.1 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M13.2 10.1h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="76.9" cy="29.0" r="9" opacity=".2"/><path d="M76.9 36.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M74.7 22.0h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="138.5" cy="27.3" r="9" opacity=".2"/><path d="M138.5 34.3 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M136.3 20.3h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="200.0" cy="12.0" r="9" opacity=".2"/><path d="M200.0 19.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M197.8 5.0h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="261.5" cy="27.3" r="9" opacity=".2"/><path d="M261.5 34.3 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M259.3 20.3h4.400v4h-4.400z"/></g><g fill="#4fd08a"><circle cx="323.1" cy="29.0" r="9" opacity=".2"/><path d="M323.1 36.0 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M320.9 22.0h4.400v4h-4.400z"/></g><g fill="#ff5d5d"><circle cx="384.6" cy="17.1" r="9" opacity=".2"/><path d="M384.6 24.1 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M382.4 10.1h4.400v4h-4.400z"/></g></svg><svg class="wire lit two" viewBox="0 0 400 36" preserveAspectRatio="xMidYMin slice"><g fill="#ffd15c"><circle cx="46.2" cy="24.8" r="9" opacity=".2"/><path d="M46.2 31.8 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M44.0 17.8h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="107.7" cy="29.9" r="9" opacity=".2"/><path d="M107.7 36.9 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M105.5 22.9h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="169.2" cy="21.4" r="9" opacity=".2"/><path d="M169.2 28.4 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M167.0 14.4h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="230.8" cy="21.4" r="9" opacity=".2"/><path d="M230.8 28.4 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M228.6 14.4h4.400v4h-4.400z"/></g><g fill="#ffd15c"><circle cx="292.3" cy="29.9" r="9" opacity=".2"/><path d="M292.3 36.9 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M290.1 22.9h4.400v4h-4.400z"/></g><g fill="#6fb8ff"><circle cx="353.8" cy="24.8" r="9" opacity=".2"/><path d="M353.8 31.8 q-5.500 -5 -2.600 -10.500 h5.200 q2.900 5.500 -2.600 10.500z"/><path fill="#0a1a33" d="M351.6 17.8h4.400v4h-4.400z"/></g></svg></div>
   <header><div><p id="date"></p><h1>Papers</h1></div><button id="plus" aria-label="Add a paper"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
   <section id="morning" hidden aria-label="Morning papers">
     <form id="sign" hidden>
@@ -247,19 +251,19 @@ function photos(data) {
 }
 // Papers arrive as a stream of full-size pages (see lib/pack.js). The first can be read while the rest load.
 function live() {
-  const pages = [], wait = [], parts = [], subs = new Set();
+  const pages = [], wait = [], subs = new Set();
   let head = new Uint8Array(6), fill = 0, body = null, now = null, size = 0;
   const L = {numPages: 0, exact: true, got: 0, destroy() {}, has: p => !!pages[p - 1], change: f => subs.add(f)};
   const slot = i => wait[i] ??= (() => { let ok, no; const p = new Promise((a, b) => { ok = a; no = b; }); p.catch(() => {}); return {p, ok, no}; })();
   L.push = chunk => {
-    parts.push(chunk); size += chunk.length;
+    size += chunk.length;
     for (let at = 0; at < chunk.length;) {
       const to = body || head, n = Math.min(to.length - fill, chunk.length - at);
       to.set(chunk.subarray(at, at + n), fill); fill += n; at += n;
       if (fill < to.length) return;
       fill = 0; const v = new DataView(to.buffer);
       if (body) {
-        pages[now.i] = {w: now.w, h: now.h, blob: new Blob([body], {type: body[0] === 82 ? "image/webp" : "image/jpeg"})}; body = null; L.got++;
+        pages[now.i] = {w: now.w, h: now.h, blob: new Blob([body], {type: body[0] === 82 ? "image/webp" : "image/jpeg"})}; L.keep?.(now.i + 1, {w: now.w, h: now.h, type: pages[now.i].blob.type, bytes: body.buffer}); body = null; L.got++;
         slot(now.i).ok(); subs.forEach(f => f());
       } else if (!L.numPages) {
         if (v.getUint32(0) !== 0x50574631) throw Error("format");
@@ -269,18 +273,17 @@ function live() {
   };
   L.done = () => L.numPages > 0 && L.got === L.numPages;
   L.fail = () => { L.dead = true; for (let i = 0; i < Math.max(1, L.numPages); i++) if (!pages[i]) slot(i).no(Error("That page didn't load. Check your internet and open the paper again.")); };
-  L.data = () => new Blob(parts).arrayBuffer();
   L.size = () => size;
   L.first = () => slot(0).p;
   let url; L.cover = () => pages[0] && (url ??= URL.createObjectURL(pages[0].blob));
   L.getPage = async p => { if (!pages[p - 1]) await slot(p - 1).p; return picture(pages[p - 1]); };
+  L.small = async (p, tall) => { if (!pages[p - 1]) await slot(p - 1).p; return paint(pages[p - 1], {tall, once: true}); };
   return L;
 }
 // Published pages have blank margins. Leaving most of them off the screen makes the print larger.
-async function margins(pic) {
-  const W = 240, H = Math.round(W * pic.h / pic.w), c = make("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d", {willReadFrequently: true}), im = await createImageBitmap(pic.blob);
-  g.drawImage(im, 0, 0, W, H); im.close?.();
+function bounds(im, w, h, sheet) {
+  const W = 240, H = Math.round(W * h / w), g = sheet(W, H).getContext("2d", {willReadFrequently: true});
+  g.drawImage(im, 0, 0, W, H);
   const d = g.getImageData(0, 0, W, H).data, at = (x, y) => (y * W + x) * 4;
   // The paper's own colour, from the four corners
   const corner = [0, 1, 2].map(k => [at(2, 2), at(W - 3, 2), at(2, H - 3), at(W - 3, H - 3)].map(i => d[i + k]).sort((a, b) => a - b)[2]);
@@ -290,15 +293,67 @@ async function margins(pic) {
   // Never take more than a tenth from any side, and always leave a sliver of margin
   const scan = (size, test) => { const most = Math.floor(size * .1); let k = 0; while (k < most && !test(k)) k++; return Math.max(0, k / size - .011); };
   const l = scan(W, col), r = scan(W, k => col(W - 1 - k)), t = scan(H, row), b = scan(H, k => row(H - 1 - k));
-  return {x: Math.round(l * pic.w), y: Math.round(t * pic.h), w: Math.round((1 - l - r) * pic.w), h: Math.round((1 - t - b) * pic.h)};
+  return {x: Math.round(l * w), y: Math.round(t * h), w: Math.round((1 - l - r) * w), h: Math.round((1 - t - b) * h)};
+}
+// Opening and scaling page pictures is the heavy part, so it happens on a separate thread and never
+// holds up scrolling or motion. The last few pages stay open there. Older browsers do it here instead.
+function artist(sheet, bounds) {
+  const open = new Map();
+  const get = (id, blob, once) => {
+    let p = open.get(id);
+    if (p) { open.delete(id); open.set(id, p); return p; }
+    p = createImageBitmap(blob);
+    if (once) return p;
+    open.set(id, p); p.catch(() => open.delete(id));
+    if (open.size > 3) { const [k, old] = open.entries().next().value; open.delete(k); old.then(i => i.close?.(), () => {}); }
+    return p;
+  };
+  return async ({id, blob, w, h, cut, scale, tall, once}) => {
+    const kept = open.has(id), im = await get(id, blob, once);
+    cut ||= bounds(im, w, h, sheet);
+    if (tall) scale = tall / cut.h;
+    let c;
+    if (scale) {
+      c = sheet(Math.round(cut.w * scale), Math.round(cut.h * scale)); const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high"; g.drawImage(im, cut.x, cut.y, cut.w, cut.h, 0, 0, c.width, c.height);
+    }
+    if (once && !kept) im.close?.();
+    return {cut, c};
+  };
+}
+const here = artist((w, h) => { const c = make("canvas"); c.width = w; c.height = h; return c; }, bounds);
+let helper = null, asks = 0; const replies = new Map();
+try {
+  if (window.OffscreenCanvas && window.createImageBitmap) {
+    helper = new Worker(URL.createObjectURL(new Blob(["const work = (" + artist + ")((w, h) => new OffscreenCanvas(w, h), " + bounds + ");" +
+      "onmessage = async ({data: q}) => { try { const {cut, c} = await work(q), pic = c && c.transferToImageBitmap(); postMessage({n: q.n, cut, pic}, pic ? [pic] : []); } catch (e) { postMessage({n: q.n, bad: String(e)}); } }"], {type: "text/javascript"})));
+    helper.onmessage = ({data: r}) => { const f = replies.get(r.n); replies.delete(r.n); f?.(r); };
+    helper.onerror = () => { helper = null; for (const f of replies.values()) f({bad: "helper"}); replies.clear(); };
+  }
+} catch { helper = null; }
+let serial = 0;
+async function paint(pic, how) {
+  const q = {id: pic.id ??= ++serial, blob: pic.blob, w: pic.w, h: pic.h, cut: pic.cut, ...how};
+  if (helper) {
+    const r = await new Promise(ok => { q.n = ++asks; replies.set(q.n, ok); helper.postMessage(q); });
+    if (!r.bad) { pic.cut = r.cut; return r.pic; }
+  }
+  const r = await here(q); pic.cut = r.cut; return r.c;
 }
 async function picture(pic) {
-  const m = await (pic.cut ??= margins(pic).catch(() => ({x: 0, y: 0, w: pic.w, h: pic.h})));
-  return {getViewport: ({scale}) => ({width: m.w * scale, height: m.h * scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: createImageBitmap(pic.blob).then(im => {
-    g.imageSmoothingQuality = "high"; g.drawImage(im, m.x, m.y, m.w, m.h, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
+  if (!pic.cut) await (pic.finding ??= paint(pic, {}));
+  const m = pic.cut;
+  return {getViewport: ({scale}) => ({width: m.w * scale, height: m.h * scale, scale}), render: ({canvasContext: g, viewport: v}) => ({cancel() {}, promise: paint(pic, {scale: v.scale}).then(im => {
+    g.drawImage(im, 0, 0, Math.round(v.width), Math.round(v.height)); im.close?.();
   })})};
 }
-async function openDoc(data, daily) {
+// A saved paper is kept page by page, so opening one reads only the page you're looking at
+function shelved(key, count) {
+  const pics = [], pic = p => pics[p] ??= store("readonly", s => s.get(key + "/" + p)).then(r => ({w: r.w, h: r.h, blob: new Blob([r.bytes], {type: r.type})}));
+  return {numPages: count, exact: true, destroy() {}, getPage: async p => picture(await pic(p)), small: async (p, tall) => paint(await pic(p), {tall, once: true})};
+}
+async function openDoc({data, pages, id}, daily) {
+  if (pages) return shelved(id, pages);
   if (new TextDecoder().decode(new Uint8Array(data, 0, 4)) === "PWF1") { const l = live(); l.push(new Uint8Array(data)); return l; }
   const pics = daily && window.createImageBitmap ? photos(data) : null;
   if (!pics?.length) return pdfjsLib.getDocument({data}).promise;
@@ -340,20 +395,6 @@ function ghost(from, to, paint, ms) {
   document.body.append(g);
   return {g, a: move(g, [{transform: at(from), borderRadius: "6px"}, {transform: at(to), borderRadius: "0px"}], ms)};
 }
-// Snow falls behind the title. It rests while a paper is open, the app is away or motion is off.
-const flakes = Array.from({length: 46}, () => ({x: Math.random(), y: Math.random(), r: .8 + Math.random() ** 2 * 2.4, a: Math.random() * 6.3}));
-let snowAt = 0;
-(function snow(t = 0) {
-  requestAnimationFrame(snow);
-  const c = $("snow"); if (t - snowAt < 30 || $("home").hidden || scrollY > 240 || (calm() && snowAt)) return;
-  const k = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k), dt = Math.min(.08, (t - snowAt) / 1000); snowAt = t || 1;
-  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const g = c.getContext("2d"); g.clearRect(0, 0, w, h); g.fillStyle = "#fff";
-  for (const f of flakes) {
-    f.y += dt * (.05 + f.r * .035); f.a += dt; if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); }
-    g.globalAlpha = .35 + f.r / 5.5; g.beginPath(); g.arc((f.x + Math.sin(f.a) * .012) * w, f.y * h, f.r * k, 0, 7); g.fill();
-  }
-})();
 // The strip behind the clock matches the evening sky at home and the toolbar while reading
 new MutationObserver(() => {
   const reading = $("home").hidden;
@@ -363,6 +404,7 @@ new MutationObserver(() => {
 let dealtDay = null, introAt = 0, introDir = 0, shown = false, leftAt = 0;
 requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => { shown = true; if (papers.length) replay(); }, 180)));
 function replay() { dealtDay = null; $("deck").style.opacity = ""; deal(); }
+const settled = () => new Promise(ok => setTimeout(ok, Math.max(0, 1600 - (performance.now() - introAt))));
 function list() {
   const daily = mine(), all = Object.entries(names()).reverse().filter(([k]) => !daily[k]);
   $("own").hidden = !all.length;
@@ -370,7 +412,7 @@ function list() {
   $("list").replaceChildren(...all.map(([key, name]) => {
     const card = make("div", "mine"); card.dataset.key = key;
     const open = make("button", "open"), cover = make("span", "pic"), del = make("button", "del", "Remove");
-    if (covers[key]) cover.style.backgroundImage = "url(" + covers[key] + ")";
+    if (covers[key]) { cover.style.backgroundImage = "url(" + covers[key] + ")"; cover.dataset.url = covers[key]; }
     open.append(cover, make("span", "name", title(name))); open.onclick = () => openPaper(key).catch(fail);
     del.ariaLabel = "Remove " + title(name);
     del.onclick = async () => { if (confirm("Remove " + title(name) + "?")) await dropPaper(key).catch(fail); };
@@ -378,15 +420,16 @@ function list() {
   }));
   if (papers.length) deal();
 }
+const leaves = key => IDBKeyRange.bound(key + "/", key + "/~");
 async function dropPaper(key) {
-  await store("readwrite", s => { s.delete("cover" + key); return s.delete(key); });
-  const left = names(), m = mine(); delete left[key]; delete m[key]; delete covers[key];
+  await store("readwrite", s => { s.delete("cover" + key); s.delete(leaves(key)); return s.delete(key); });
+  const left = names(), m = mine(); delete left[key]; delete m[key]; if (covers[key]) URL.revokeObjectURL(covers[key]); delete covers[key];
   localStorage.names = JSON.stringify(left); localStorage.morning = JSON.stringify(m);
   for (const k of ["page", "pages", "thumb"]) localStorage.removeItem(k + key);
   list();
 }
 async function addPaper(name, data, daily, quiet, key = "k" + Date.now()) {
-  await store("readwrite", s => s.put({id: key, data}));
+  await store("readwrite", s => s.put(typeof data === "number" ? {id: key, pages: data} : {id: key, data}));
   localStorage.names = JSON.stringify({...names(), [key]: name});
   if (daily) {
     const old = Object.entries(mine()).filter(([, m]) => m.date === daily.date && m.id === daily.id).map(([k]) => k);
@@ -430,26 +473,31 @@ async function makeCovers() {
   if (making) return;
   making = true;
   for (const key of Object.keys(names()).reverse()) {
-    if ($("home").hidden) break;
+    if ($("home").hidden || rush) break;
     if (covers[key]) continue;
     let pdf;
     try {
-      const saved = await store("readonly", s => s.get("cover" + key));
-      if (saved) covers[key] = saved.url;
-      else {
-        const paper = await store("readonly", s => s.get(key));
-        pdf = await openDoc(paper.data, !!mine()[key]);
-        const c = await draw(await pdf.getPage(1), a => 1000 / a.width);
-        if (names()[key]) {
-          covers[key] = c.toDataURL("image/jpeg", .85); localStorage["pages" + key] = pdf.numPages;
-          await store("readwrite", s => s.put({id: "cover" + key, url: covers[key]}));
-        }
+      let bytes = await store("readonly", s => s.get("cover" + key)).then(r => r?.bytes);
+      if (!bytes) {
+        pdf = await openDoc(await store("readonly", s => s.get(key)), !!mine()[key]);
+        const c = await draw(await pdf.getPage(1), a => 720 / a.width);
+        bytes = await new Promise(ok => c.toBlob(ok, "image/jpeg", .85)).then(b => b.arrayBuffer());
+        if (names()[key]) { localStorage["pages" + key] = pdf.numPages; await store("readwrite", s => s.put({id: "cover" + key, bytes})); }
       }
-      list();
+      if (names()[key]) {
+        covers[key] = URL.createObjectURL(new Blob([bytes], {type: "image/jpeg"}));
+        const pic = cardOf(key); if (pic) await dress(pic, covers[key]); about();
+      }
     } catch (e) { console.warn(e); }
     if (pdf) await pdf.destroy();
   }
   making = false;
+}
+// Swap a picture only once the new one is ready, so nothing flashes
+async function dress(pic, url) {
+  if (pic.dataset.url === url) return;
+  const i = new Image(); i.src = url; await i.decode?.().catch(() => {});
+  pic.dataset.url = url; pic.classList.remove("none"); if (pic.firstChild) pic.replaceChildren(); pic.style.backgroundImage = "url(" + url + ")";
 }
 
 // Morning papers. The last known shelf is remembered, so it shows at once and without internet.
@@ -467,12 +515,19 @@ async function loadMorning() {
     papers = (await r.json()).days; localStorage.shelf = JSON.stringify(papers);
     const keep = papers.map(d => d.date);
     for (const [key, p] of Object.entries(mine())) if (!keep.includes(p.date) && !(key === id && !$("reader").hidden)) await dropPaper(key);
-    list(); fill();
+    list(); settled().then(fill);
   } catch (e) { if (!papers.length) $("morning").hidden = true; list(); }
 }
 function deal() {
   $("morning").hidden = $("shelf").hidden = false; $("sign").hidden = true;
   day = Math.min(day, papers.length - 1);
+  const same = papers.map(d => d.date) + "|" + day + "|" + papers[day].papers.map(p => p.id);
+  if ($("deck").dataset.same === same && $("deck").children.length) {
+    [...$("deck").children].forEach((box, i) => refit(box, papers[day], papers[day].papers[i])); about();
+    if (shown && dealtDay !== day) land();
+    return;
+  }
+  $("deck").dataset.same = same;
   $("days").replaceChildren(...papers.map((d, i) => {
     const b = make("button", i === day ? "on" : "", d.date === today() ? "Today" : when(d.date, {weekday: "long"})); b.ariaPressed = i === day;
     b.onclick = () => { day = i; $("say").textContent = ""; deal(); };
@@ -484,13 +539,19 @@ function deal() {
   about();
   // First look: papers land one by one. Changing day: they slide in from that side
   if (!shown) { if (!calm()) $("deck").style.opacity = 0; return; }
-  if (dealtDay !== day) { introDir = dealtDay === null ? 0 : Math.sign(day - dealtDay); dealtDay = day; introAt = performance.now(); }
-  const gone = performance.now() - introAt;
-  if (gone < 1300 && !$("home").hidden) [...$("deck").children].forEach((c, i) => {
-    const a = introDir ? move(c, [{opacity: 0, transform: `translateX(${introDir * 120}px)`}, {opacity: 1, transform: "none"}], 420, {delay: i * 60})
-      : move(c, [{opacity: 0, transform: `translateY(-90px) rotate(${i % 2 ? 5 : -5}deg) scale(1.12)`}, {opacity: 1, offset: .45}, {opacity: 1, transform: "none"}], 640, {delay: i * 100, easing: BOUNCE});
-    if (a) a.currentTime = gone; // carries on smoothly if the list is redrawn midway
+  if (dealtDay !== day) land();
+}
+function land() {
+  introDir = dealtDay === null ? 0 : Math.sign(day - dealtDay); dealtDay = day; introAt = performance.now();
+  if (!$("home").hidden) [...$("deck").children].forEach((c, i) => {
+    if (introDir) move(c, [{opacity: 0, transform: `translateX(${introDir * 120}px)`}, {opacity: 1, transform: "none"}], 420, {delay: i * 60});
+    else move(c, [{opacity: 0, transform: `translateY(-90px) rotate(${i % 2 ? 5 : -5}deg) scale(1.12)`}, {opacity: 1, offset: .45}, {opacity: 1, transform: "none"}], 640, {delay: i * 100, easing: BOUNCE});
   });
+}
+function refit(box, d, p) {
+  const s = look(d, p), pic = box.querySelector(".pic");
+  if (s.ready && (pic.classList.contains("none") || covers[s.key])) dress(pic, covers[s.key] || "/api/cover?date=" + d.date + "&id=" + p.id);
+  box.onclick = () => go(d, p);
 }
 const RING = '<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915"/><circle cx="18" cy="18" r="15.915" pathLength="100"/></svg>';
 const SHEET = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v13.500a1.500 1.500 0 0 0 3 0V8h-3M4 5v13a2 2 0 0 0 2 2h12.500M7.500 9h6M7.500 12.500h6M7.500 16h4"/></svg>';
@@ -525,7 +586,7 @@ function go(d, p) {
   const s = look(d, p), c = coming.get(s.tag);
   if (s.key && !c) return openPaper(s.key).catch(fail);
   if (c?.l.has(1)) return openPaper(c.key, c.l).catch(fail);
-  want = s.tag; if (c) about(); else bring(d.date, p, s.tag);
+  want = rush = s.tag; if (c) about(); else bring(d.date, p, s.tag);
 }
 // Bring today's papers in without being asked, one at a time
 async function fill() {
@@ -534,7 +595,7 @@ async function fill() {
   const d = papers[0];
   for (const p of d ? d.papers : []) {
     const s = look(d, p); if (s.now) continue;
-    if (p.size) { if (!s.key || (mine()[s.key].size !== p.size && ($("reader").hidden || s.key !== id))) await bring(d.date, p, s.tag); }
+    if (p.size) { if (!s.key || (mine()[s.key].size !== p.size && ($("reader").hidden || s.key !== id))) await bring(d.date, p, s.tag, true); }
     else if (!s.key && d.date === today() && new Date().getHours() >= 6 && Date.now() - (read("tried", {})[s.tag] || 0) > 9e5) {
       localStorage.tried = JSON.stringify({[s.tag]: Date.now(), ...Object.fromEntries(Object.entries(read("tried", {})).filter(([k]) => k !== s.tag && k.startsWith(d.date)))});
       await bring(d.date, p, s.tag, true);
@@ -543,12 +604,14 @@ async function fill() {
   filling = false;
 }
 const coming = new Map();
+let rush = "";
 async function bring(date, p, tag, quiet) {
   const l = live(), key = "k" + Date.now(), asked = () => want === tag;
   l.name = p.name; coming.set(tag, {l, key}); getting.set(tag, "asking"); about(); if (!quiet) $("say").textContent = "";
   l.change(() => { getting.set(tag, l.got + " of " + l.numPages); about(); });
   l.first().then(() => { if (asked() && !$("home").hidden) { want = ""; return openPaper(key, l); } }).catch(() => {});
-  let word = "failed";
+  let word = "failed"; const saving = [];
+  l.keep = (i, pg) => { const w = store("readwrite", s => s.put({id: key + "/" + i, ...pg})); w.catch(() => {}); saving.push(w); };
   try {
     const r = p.size ? await fetch("/api/paper?date=" + date + "&id=" + p.id)
       : await fetch("/api/fetch", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: p.id, date})});
@@ -558,22 +621,26 @@ async function bring(date, p, tag, quiet) {
     } else if (r.ok) {
       const first = [], stream = r.body.getReader(); let pack, data, size = 0;
       for (;;) {
+        // The paper you tapped goes first; the others wait
+        for (let i = 0; i < 250 && rush && rush !== tag && coming.has(rush); i++) await new Promise(r => setTimeout(r, 160));
         const {done, value} = await stream.read(); if (done) break;
         size += value.length;
         if (pack === undefined) { pack = value[0] === 80; } // "P" of PWF1. Papers saved before today are PDFs
         if (pack) l.push(value); else first.push(value);
       }
       if (pack ? !l.done() : size !== p.size) throw Error("short");
-      data = pack ? await l.data() : await new Blob(first).arrayBuffer();
+      if (pack) await Promise.all(saving); else data = await new Blob(first).arrayBuffer();
       getting.delete(tag); word = "ok";
-      await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), data, {date, id: p.id, size}, pack || !asked() || $("home").hidden, key);
+      await addPaper(p.name + ", " + when(date, {day: "numeric", month: "short"}), pack ? l.numPages : data, {date, id: p.id, size}, pack || !asked() || $("home").hidden, key);
     }
   } catch (e) { console.warn(e); }
   if (word !== "ok") {
-    l.fail(); if (!mine()[key]) for (const k of ["page", "pages"]) localStorage.removeItem(k + key);
+    l.fail(); if (!mine()[key]) store("readwrite", s => s.delete(leaves(key))).catch(() => {});
+    if (!mine()[key]) for (const k of ["page", "pages"]) localStorage.removeItem(k + key);
     if (asked() || !quiet) $("say").textContent = {"not out yet": p.name + " isn't out yet.", blocked: "InduPaper is refusing requests from this app."}[word] || p.name + " didn't load. Tap Get to try again.";
   }
   if (asked()) want = "";
+  if (rush === tag) rush = "";
   coming.delete(tag); getting.delete(tag); about();
 }
 async function refresh() {
@@ -625,24 +692,29 @@ async function openPaper(key, stream) {
   homeAt = scrollY; id = key;
   $("home").hidden = true; $("reader").hidden = false; $("title").textContent = stream ? stream.name : title(names()[key] || ""); $("where").textContent = "";
   strip.replaceChildren(); canvas.width = canvas.height = 1; canvas.style.visibility = fly ? "hidden" : ""; bars(true);
+  const next_ = (async () => {
+    const next = stream || await openDoc(await saved_, !!mine()[key]), at = clamp(+localStorage["page" + key] || 1, 1, next.numPages || 1);
+    if (next.exact) next.getPage(at).catch(() => {}); // starts getting the page ready
+    return next;
+  })(); next_.catch(() => {});
   if (fly) {
     // The paper starts growing the moment it's tapped. The real page is prepared behind it
-    const w = view.clientWidth; flying = ghost(from, {left: 0, top: $("top").offsetHeight, width: w, height: w * from.height / from.width}, card, 520);
+    const w = view.clientWidth; flying = ghost(from, {left: 0, top: $("top").offsetHeight, width: w, height: w * from.height / from.width}, card, 400);
     await over(flying.a);
   }
   try {
-    const old = doc, next = stream || await openDoc((await saved_).data, !!mine()[key]);
+    const old = doc, next = await next_;
     if (me !== opening) return;
     doc = next; snaps.clear(); pending.clear(); if (old && old !== next) old.destroy();
     localStorage["pages" + key] = doc.numPages;
-    await buildStrip();
     await show(+localStorage["page" + key] || 1);
+    if (me === opening) buildStrip().then(() => markStrip(true)).catch(() => {});
   } catch (e) { if (me === opening) { $("reader").hidden = true; $("home").hidden = false; } throw e; }
   finally {
     if (me === opening) {
       canvas.style.visibility = "";
       const g = flying; flying = null;
-      if (g) { await over(move(g.g, [{opacity: 1}, {opacity: 0}], 180, {easing: "linear", fill: "forwards"})); g.g.remove(); }
+      if (g) { await over(move(g.g, [{opacity: 1}, {opacity: 0}], 120, {easing: "linear", fill: "forwards"})); g.g.remove(); }
     }
   }
 }
@@ -838,15 +910,19 @@ async function buildStrip() {
 async function thumb(from, b) {
   if (from !== doc) return;
   await ready;
-  const c = await draw(await from.getPage(+b.dataset.page), a => 190 / a.height);
+  while (turn && from === doc) await new Promise(r => setTimeout(r, 120));
+  if (from !== doc) return;
+  let c;
+  if (from.small) { const im = await from.small(+b.dataset.page, 190); c = make("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0); im.close?.(); }
+  else c = await draw(await from.getPage(+b.dataset.page), a => 190 / a.height);
   b.style.aspectRatio = c.width / c.height;
   b.replaceChildren(c);
 }
-function markStrip() {
+function markStrip(now) {
   for (const b of strip.children) b.classList.toggle("on", +b.dataset.page === n);
   const b = strip.children[n - 1];
   if (b) strip.scrollBy({left: b.getBoundingClientRect().left - strip.getBoundingClientRect().left
-    - (strip.clientWidth - b.offsetWidth) / 2, behavior: "smooth"});
+    - (strip.clientWidth - b.offsetWidth) / 2, behavior: now ? "instant" : "smooth"});
 }
 
 // Zoom, keeping the point (x, y) on screen in place
@@ -1087,7 +1163,9 @@ $("send").onclick = async () => {
 };
 $("share").addEventListener("close", () => { run++; bars(true, 1800); });
 
-motionSwitch(); list(); makeCovers(); loadMorning();
+motionSwitch(); list(); setTimeout(makeCovers, 1500); loadMorning();
+// Pages left behind by a download that was cut short
+setTimeout(() => store("readonly", s => s.getAllKeys()).then(all => { const have = names(), busy = [...coming.values()].map(c => c.key), lost = all.filter(k => k.includes("/") && !have[k.split("/")[0]] && !busy.includes(k.split("/")[0])); if (lost.length) return store("readwrite", s => { for (const k of lost) s.delete(k); return s.count(); }); }).catch(() => {}), 6000);
 navigator.serviceWorker?.register("/sw.js").catch(() => {});
 </script>
 </body>

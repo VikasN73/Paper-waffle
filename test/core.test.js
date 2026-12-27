@@ -18,7 +18,7 @@ test('without settings, nothing is allowed and the section hides', () => {
   const p = process.env.APP_PASSWORD; delete process.env.APP_PASSWORD;
   assert.throws(() => signedIn(req({}))); process.env.APP_PASSWORD = p;
 });
-const { pack } = await import('../lib/pack.js');
+const { pack, peek } = await import('../lib/pack.js');
 test('pack: count, sizes and bytes are where the app reads them', () => {
   const b = pack([{ w: 2400, h: 3746, jpg: Buffer.from('abc') }, { w: 10, h: 20, jpg: Buffer.from('de') }]);
   assert.equal(b.toString('latin1', 0, 4), 'PWF1'); assert.equal(b.readUInt16LE(4), 2);
@@ -37,3 +37,8 @@ test('Dainik Bhaskar is not asked for before 7:30 India time', () => {
   assert.ok(!early(p, '2026-12-27', Date.parse('2026-12-28T01:00:00Z'))); assert.ok(!early(PAPERS.find(x => x.id === 'et'), '2026-12-28', Date.parse('2026-12-28T00:00:00Z')));
 });
 test('papers are listed alphabetically', () => assert.deepEqual(PAPERS.map(p => p.name), ['Business Standard', 'Dainik Bhaskar', 'Economic Times', 'Hindustan Times', 'Rajasthan Patrika', 'Times of India']));
+test('peek reads only the first pages', async () => {
+  const b = pack([1, 2, 3, 4].map(n => ({ w: 1, h: 1, jpg: Buffer.from('page' + n) }))); let sent = 0;
+  const parts = (async function* () { for (let i = 0; i < b.length; i += 7) { sent = i; yield b.subarray(i, i + 7); } })();
+  assert.deepEqual((await peek(parts, 2)).map(String), ['page1', 'page2']); assert.ok(sent < b.length - 14);
+});
