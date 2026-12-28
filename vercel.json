@@ -79,18 +79,6 @@
       "schedule": "55 3 * * *"
     },
     {
-      "path": "/api/cron/bs",
-      "schedule": "5 1 * * 1-6"
-    },
-    {
-      "path": "/api/cron/bs",
-      "schedule": "5 2 * * 1-6"
-    },
-    {
-      "path": "/api/cron/bs",
-      "schedule": "5 4 * * 1-6"
-    },
-    {
       "path": "/api/cron/db",
       "schedule": "20 2 * * *"
     },

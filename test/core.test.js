@@ -25,8 +25,8 @@ test('pack: count, sizes and bytes are where the app reads them', () => {
   assert.deepEqual([b.readUInt16LE(6), b.readUInt16LE(8), b.readUInt16LE(10), b.readUInt32LE(12), b.toString('latin1', 16, 19)], [0, 2400, 3746, 3, 'abc']);
   assert.equal(b.length, 6 + 13 + 12);
 });
-test('Business Standard has no Sunday edition, and every paper is checked each morning', async () => {
-  assert.ok(!papersOn('2026-12-27').some(p => p.id === 'bs')); assert.ok(papersOn('2026-12-28').some(p => p.id === 'bs'));
+test('every paper is checked each morning, and nothing else is', async () => {
+  assert.equal(papersOn('2026-12-28').length, 5);
   const { crons } = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../vercel.json', import.meta.url)));
   for (const p of PAPERS) assert.ok(crons.some(c => c.path === '/api/cron/' + p.id), p.id);
   assert.ok(crons.every(c => PAPERS.some(p => c.path.endsWith('/' + p.id))));
@@ -36,7 +36,7 @@ test('Dainik Bhaskar is not asked for before 7:30 India time', () => {
   assert.ok(early(p, '2026-12-28', Date.parse('2026-12-28T01:59:00Z'))); assert.ok(!early(p, '2026-12-28', Date.parse('2026-12-28T02:00:00Z')));
   assert.ok(!early(p, '2026-12-27', Date.parse('2026-12-28T01:00:00Z'))); assert.ok(!early(PAPERS.find(x => x.id === 'et'), '2026-12-28', Date.parse('2026-12-28T00:00:00Z')));
 });
-test('papers are listed alphabetically', () => assert.deepEqual(PAPERS.map(p => p.name), ['Business Standard', 'Dainik Bhaskar', 'Economic Times', 'Hindustan Times', 'Rajasthan Patrika', 'Times of India']));
+test('papers are listed alphabetically', () => assert.deepEqual(PAPERS.map(p => p.name), ['Dainik Bhaskar', 'Economic Times', 'Hindustan Times', 'Rajasthan Patrika', 'Times of India']));
 test('peek reads only the first pages', async () => {
   const b = pack([1, 2, 3, 4].map(n => ({ w: 1, h: 1, jpg: Buffer.from('page' + n) }))); let sent = 0;
   const parts = (async function* () { for (let i = 0; i < b.length; i += 7) { sent = i; yield b.subarray(i, i + 7); } })();
