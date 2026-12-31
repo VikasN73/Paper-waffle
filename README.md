@@ -31,4 +31,4 @@ An optional, password-protected section for the owner. Each morning it saves Raj
 pdf.js (Apache 2.0) is in `vendor/`.
 
 ## Morning Alert
-The **+** button has a Morning Alert switch. When it's on, the server sends an alert once papers are ready (from 7:00 India time, again when the rest arrive), and the phone starts saving them for offline reading. iPhones limit how long this can run while the app is closed, so opening the app finishes anything left. The keys are made automatically and kept in the private Blob store.
+The **+** button has a Morning Alert switch. When it's on, the server sends an alert once papers are ready (from 7:00 India time, again when the rest arrive), and the phone starts saving them for offline reading. iPhones allow about 30 seconds per alert, so each alert saves what it can, then asks the server for another turn until everything is saved. Opening the app finishes anything left. The keys are made automatically and kept in the private Blob store.

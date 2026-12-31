@@ -50,3 +50,10 @@ test('alerts: one from 7:00, one when complete, latecomers after 9:00', async ()
   const k = { p256dh: 'x', auth: 'y' };
   assert.ok(fine({ endpoint: 'https://web.push.apple.com/abc', keys: k })); assert.ok(!fine({ endpoint: 'https://push.apple.com.evil.com/', keys: k })); assert.ok(!fine({ endpoint: 'http://localhost/', keys: k }));
 });
+test('the rest of a paper starts at the exact byte asked for', async () => {
+  const { registerHooks } = await import('node:module'), body = Uint8Array.from({ length: 1000 }, (_, i) => i % 251);
+  globalThis.__range = false; globalThis.__body = body;
+  registerHooks({ resolve: (s, c, n) => s === '@vercel/blob' ? { shortCircuit: true, url: 'data:text/javascript,' + encodeURIComponent(`const f=()=>{};export{f as put,f as list,f as del,f as head};export const get=async(p,o)=>{const at=globalThis.__range?+o.headers.Range.slice(6,-1):0;return{statusCode:200,headers:new Headers(at?{'content-range':'bytes '+at+'-999/1000'}:{}),stream:new Response(globalThis.__body.slice(at)).body}}`) } : n(s, c) });
+  const { readFrom } = await import('../lib/store.js?fresh');
+  for (const range of [false, true]) { globalThis.__range = range; assert.deepEqual(new Uint8Array(await new Response(await readFrom('d', 'x', 333)).arrayBuffer()), body.slice(333)); }
+});

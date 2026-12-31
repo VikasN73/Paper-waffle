@@ -98,5 +98,10 @@
       "path": "/api/cron/db",
       "schedule": "20 9 * * *"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "morning-papers": false
+    }
+  }
 }

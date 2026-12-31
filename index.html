@@ -444,6 +444,9 @@ async function adopt() {
     else await addPaper(b.name + ", " + when(b.date, {day: "numeric", month: "short"}), b.pages, {date: b.date, id: b.pid, size: b.size}, true, b.key);
     await store("readwrite", s => s.delete(b.id));
   }
+  // Half-saved papers from other days, or ones the app has since saved itself
+  const parts = await store("readonly", s => s.getAllKeys(IDBKeyRange.bound("part:n", "part:n~"))), got = Object.values(mine()).map(m => "part:n" + (m.date + m.id).replaceAll("-", ""));
+  for (const k of parts) if (!k.startsWith("part:n" + today().replaceAll("-", "")) || got.includes(k)) await store("readwrite", s => { if (!names()[k.slice(5)]) s.delete(leaves(k.slice(5))); return s.delete(k); });
   await noteHave();
 }
 const leaves = key => IDBKeyRange.bound(key + "/", key + "/~");
@@ -1236,7 +1239,12 @@ async function alertState() {
   if (!canRing || !papers.length) { $("alert").hidden = $("offer").hidden = true; return; }
   const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(), on = !!sub && Notification.permission === "granted";
   $("alert").hidden = false; $("ring").checked = on; $("offer").hidden = on || !!localStorage.offered;
-  $("alertsay").textContent = on ? "Papers start saving when it arrives" : Notification.permission === "denied" ? "Allow notifications for Paper-waffle in your phone's settings" : "Know when the day's papers are ready";
+  $("alertsay").textContent = on ? await lastNight() : Notification.permission === "denied" ? "Allow notifications for Paper-waffle in your phone's settings" : "Know when the day's papers are ready";
+}
+// What the alert managed to save while the app was closed
+async function lastNight() {
+  const n = await store("readonly", s => s.get("night")).catch(() => null); if (!n) return "Papers save when it arrives";
+  return "Last: " + new Date(n.t).toLocaleString("en-IN", {weekday: "short", hour: "numeric", minute: "2-digit"}) + ", " + n.done + " of " + n.total + " saved while closed";
 }
 async function setAlert(on) {
   const post = b => fetch("/api/push", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(b)}).then(r => { if (!r.ok) throw Error(r.status); });
