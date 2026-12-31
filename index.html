@@ -834,7 +834,7 @@ addEventListener("resize", () => { if (!$("reader").hidden && canvas.width > 1) 
 $("prev").onclick = () => flip(n - 1).catch(fail);
 $("next").onclick = () => flip(n + 1).catch(fail);
 $("back").onclick = () => {
-  if (turn) return;
+  if (turn) { turn.leave = true; return; } // closes as soon as the page lands
   stopPick(); opening++; flying?.g.remove(); flying = null; canvas.style.visibility = "";
   let snap_, from;
   if (!calm() && canvas.width > 1 && atBase()) {
@@ -853,7 +853,8 @@ $("back").onclick = () => {
 let turn = null;
 function begin(to, low = true) {
   let under = snaps.get(to);
-  if (turn || !under || to < 1 || to > doc.numPages) return false;
+  // The paper may have been closed while the next page was getting ready
+  if (turn || !under?.width || to < 1 || to > doc.numPages || $("reader").hidden || !canvas.clientWidth) return false;
   const W = canvas.clientWidth, H = canvas.clientHeight, s = Math.min(2, devicePixelRatio);
   const sheet = make("canvas", "turn"), now = make("canvas");
   sheet.width = now.width = W * s; sheet.height = now.height = H * s;
@@ -934,13 +935,13 @@ async function settle(go) {
     requestAnimationFrame(frame);
   });
   try { if (go) await show(T.to); }
-  finally { T.sheet.remove(); turn = null; }
+  finally { T.sheet.remove(); turn = null; if (T.leave) $("back").click(); }
 }
 async function flip(to) {
   if (turn || to === n || to < 1 || to > doc.numPages) return;
   if (!atBase() || calm() || (doc.has && !doc.has(to))) return show(to);
-  await snap(to);
-  if (begin(to)) await settle(true);
+  const from = doc; await snap(to);
+  if (from === doc && begin(to)) await settle(true);
 }
 
 // Page thumbnails
