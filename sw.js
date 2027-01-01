@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone, so saved papers open without internet.
-const NAME = "waffle-17", SHELL = ["/", "/vendor/pdf.min.js", "/vendor/pdf.worker.min.js", "/icon.png"];
+const NAME = "waffle-18", SHELL = ["/", "/vendor/pdf.min.js", "/vendor/pdf.worker.min.js", "/icon.png"];
 addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(SHELL)).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener("fetch", e => {
@@ -20,10 +20,26 @@ const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 addEventListener("message", e => { if (e.data === "app is open") halt?.abort(); });
 addEventListener("push", e => {
   let m = {}; try { m = e.data.json(); } catch {}
-  e.waitUntil(m.date ? morning(m) : show(m.title || "Papers", m.body || ""));
+  const n = e.notification; if (n && !m.title) m = {...n.data, title: n.title, body: n.body}; // Apple's format hands over its own alert
+  e.waitUntil(m.check ? tryOut() : m.date ? morning(m) : show(m.title || "Papers", m.body || ""));
 });
 addEventListener("periodicsync", e => { if (e.tag === "papers") e.waitUntil(gather(120000).catch(() => {})); });
 const show = (title, body, silent = false) => registration.showNotification(title, {body, silent, icon: "/icon.png", tag: "papers", data: "/"}).catch(() => {});
+// The test button: how much can this phone download while the app is closed? Nothing is kept
+async function tryOut() {
+  const at = Date.now(), stop = new AbortController(), bell = setTimeout(() => stop.abort(), slice); let bytes = 0, open = await visible();
+  const work = (async () => {
+    const {days} = await fetch("/api/papers", {signal: stop.signal}).then(r => r.json()), all = days.flatMap(d => d.papers.filter(p => p.size).map(p => ({d, p})));
+    for (const {d, p} of all) {
+      const r = await fetch("/api/paper?date=" + d.date + "&id=" + p.id, {signal: stop.signal, cache: "no-store"}), s = r.body.getReader();
+      for (;;) { const {done, value} = await s.read(); if (done) break; bytes += value.length; if (bytes > 3e7) { stop.abort(); return; } }
+    }
+  })().catch(() => {});
+  await Promise.race([work, sleep(slice + 1500)]); clearTimeout(bell);
+  const mb = Math.round(bytes / 1e6), s = Math.max(1, Math.round((Date.now() - at) / 1000));
+  await store("readwrite", q => q.put({id: "tried", t: at, mb, s, open})).catch(() => {});
+  await show(mb ? "Test passed: " + mb + " MB in " + s + " seconds" : "Alerts work, but nothing downloaded", open ? "The app was open. Close it fully and test again." : mb ? "Papers can save while the app is closed." : "Check the phone's internet and try again.");
+}
 async function morning(m) {
   const turn = m.turn || 1, at = Date.now();
   // Whatever happens to the download, the alert is shown in time

@@ -76,6 +76,7 @@ h1{font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
 @keyframes turn{to{transform:rotate(270deg)}}
 #say{padding:12px 16px 0;color:var(--second);font-size:13px;text-align:center}
 #say:empty{display:none}
+#tryit{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;border-radius:14px;background:var(--fill);color:var(--tinttext);font-size:16px;font-weight:600}#tryit[hidden]{display:none}#tryit:disabled{opacity:.5}
 #kept{display:flex;align-items:center;justify-content:center;gap:6px;min-height:18px;margin-top:12px;color:var(--second);font-size:13px;font-variant-numeric:tabular-nums}
 #kept svg{width:15px;height:15px;stroke-width:2.6;color:var(--tinttext)}#kept:empty{display:none}#deck{margin-top:14px!important}
 .offer{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--card);font-size:15px;line-height:1.3}
@@ -200,6 +201,7 @@ nav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:cent
   <form id="drive"><span id="dl">Google Drive link</span><input id="link" type="url" placeholder="Paste it here" aria-labelledby="dl"><button id="get">Add from Drive</button></form>
   <p id="note" role="status"></p>
   <label id="alert" hidden><span>Morning Alert<small id="alertsay"></small></span><input id="ring" type="checkbox"></label>
+  <button id="tryit" hidden>Test the alert now</button>
   <label id="motion"><span>Motion Effects<small id="why"></small></span><input id="moves" type="checkbox"></label>
 </div></dialog>
 
@@ -1239,13 +1241,24 @@ const canRing = "PushManager" in window && "Notification" in window && "serviceW
 async function alertState() {
   if (!canRing || !papers.length) { $("alert").hidden = $("offer").hidden = true; return; }
   const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(), on = !!sub && Notification.permission === "granted";
+  // If the server has lost this phone, sign it up again. If the phone dropped the alert, offer it again
+  let last = null;
+  if (on) try {
+    const ask = b => fetch("/api/push", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(b)}).then(r => r.json()), r = await ask({me: sub.endpoint});
+    last = r.last; if (r.known === false) await ask({on: sub}); localStorage.ringing = 1;
+  } catch {}
+  if (!on && localStorage.ringing && Notification.permission === "granted") { delete localStorage.ringing; delete localStorage.offered; }
+  $("tryit").hidden = !on;
   $("alert").hidden = false; $("ring").checked = on; $("offer").hidden = on || !!localStorage.offered;
-  $("alertsay").textContent = on ? await lastNight() : Notification.permission === "denied" ? "Allow notifications for Paper-waffle in your phone's settings" : "Know when the day's papers are ready";
+  $("alertsay").textContent = on ? await lastNight(last) : Notification.permission === "denied" ? "Allow notifications for Paper-waffle in your phone's settings" : "Know when the day's papers are ready";
 }
 // What the alert managed to save while the app was closed
-async function lastNight() {
-  const n = await store("readonly", s => s.get("night")).catch(() => null); if (!n) return "Papers save when it arrives";
-  return "Last: " + new Date(n.t).toLocaleString("en-IN", {weekday: "short", hour: "numeric", minute: "2-digit"}) + ", " + n.done + " of " + n.total + " saved while closed";
+async function lastNight(last) {
+  const at = t => new Date(t).toLocaleString("en-IN", {weekday: "short", hour: "numeric", minute: "2-digit"}), n = await store("readonly", s => s.get("night")).catch(() => null), t = await store("readonly", s => s.get("tried")).catch(() => null), out = [];
+  if (last) out.push(last.ok ? "Last alert sent " + at(last.t) : "The alert on " + at(last.t) + " couldn't be sent (" + last.why + ")");
+  if (t) out.push("Test " + at(t.t) + ": " + t.mb + " MB in " + t.s + " seconds" + (t.open ? ", app open" : ""));
+  if (n) out.push("Saved while closed " + at(n.t) + ": " + n.done + " of " + n.total);
+  return out.join(". ") || "Papers save when it arrives";
 }
 async function setAlert(on) {
   const post = b => fetch("/api/push", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(b)}).then(r => { if (!r.ok) throw Error(r.status); });
@@ -1264,6 +1277,11 @@ async function setAlert(on) {
   } catch (e) { console.warn(e); $("note").textContent = $("say").textContent = "The morning alert couldn't be changed. Check your internet and try again."; }
   alertState();
 }
+$("tryit").onclick = async () => {
+  const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!sub) return alertState();
+  fetch("/api/push", {method: "POST", keepalive: true, headers: {"content-type": "application/json"}, body: JSON.stringify({check: sub.endpoint})}).catch(() => {});
+  $("note").textContent = "Close the app now. The alert comes in about 40 seconds."; $("tryit").disabled = true; setTimeout(() => { $("tryit").disabled = false; }, 45000);
+};
 $("ring").onchange = e => setAlert(e.target.checked);
 $("offer").lastElementChild.onclick = () => setAlert(true);
 </script>
